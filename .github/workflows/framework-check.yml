@@ -1,0 +1,41 @@
+name: Framework checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  profile:
+    name: ${{ matrix.profile }} validation
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile:
+          - lean-v2.0-heavy
+          - lean-v2.0-medium
+    defaults:
+      run:
+        working-directory: ${{ matrix.profile }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Strict integration check
+        run: python scripts/check_all.py --strict
+      - name: Regression tests
+        run: python -m unittest discover -s scripts -p 'test_*.py'
+
+  shared-validator:
+    name: Shared validator consistency
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - run: python scripts/check_profiles.py
