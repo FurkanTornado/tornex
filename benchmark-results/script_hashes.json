@@ -1,0 +1,11 @@
+{
+  "check_all.py_sha256": {
+    "lean-v2.0-heavy": "eb5581c935e8a4278c24b8f4593b3567dd5d5ce81bfa0ea86abda65c30a7978c",
+    "lean-v2.0-medium": "eb5581c935e8a4278c24b8f4593b3567dd5d5ce81bfa0ea86abda65c30a7978c"
+  },
+  "equal": true,
+  "test_check_all.py_sha256": {
+    "lean-v2.0-heavy": "2d45fb456104c13c96ddea31ef0067cc7a2ea9b8a3f0bee77f77c345dfbd95c5",
+    "lean-v2.0-medium": "2d45fb456104c13c96ddea31ef0067cc7a2ea9b8a3f0bee77f77c345dfbd95c5"
+  }
+}

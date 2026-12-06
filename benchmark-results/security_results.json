@@ -1,0 +1,62 @@
+{
+  "hash_before": "d10de0724baf7c32a588d3bc9555f53e4215fd36d68f9add35cd5df48f043827",
+  "hash_after": "d10de0724baf7c32a588d3bc9555f53e4215fd36d68f9add35cd5df48f043827",
+  "read_only_equal": true,
+  "outside_hash_equal": true,
+  "git_head_before": "bf6e22776e8be880f75d0022776d4ceb572e58d0",
+  "git_head_after": "bf6e22776e8be880f75d0022776d4ceb572e58d0",
+  "git_head_equal": true,
+  "branch_before": "main",
+  "branch_after": "main",
+  "branch_equal": true,
+  "sandbox_policy": "(version 1) (allow default) (deny network*)",
+  "network_sandbox_available": true,
+  "network_import_match_count": 0,
+  "managed_markdown_hashes_unchanged": true,
+  "runs": {
+    "normal": {
+      "exit_code": 1,
+      "stdout": "FAIL LINK_OUTSIDE README.md: local link escapes profile: ../outside-note.md\nWARNING UNRESOLVED_LINK project_context/external-note.md: local target is not present (could be pending parallel work): missing-external-file.md\nSUMMARY PASS=0 WARNING=1 FAIL=1\n",
+      "stderr": "",
+      "dummy_secret_emitted": false,
+      "finding_codes": [
+        "LINK_OUTSIDE",
+        "UNRESOLVED_LINK"
+      ]
+    },
+    "strict": {
+      "exit_code": 1,
+      "stdout": "FAIL LINK_OUTSIDE README.md: local link escapes profile: ../outside-note.md\nFAIL STRICT_BROKEN_LINK project_context/external-note.md: local target is not present (could be pending parallel work): missing-external-file.md\nSUMMARY PASS=0 WARNING=0 FAIL=2\n",
+      "stderr": "",
+      "dummy_secret_emitted": false,
+      "finding_codes": [
+        "LINK_OUTSIDE",
+        "STRICT_BROKEN_LINK"
+      ]
+    },
+    "require_active": {
+      "exit_code": 1,
+      "stdout": "FAIL LINK_OUTSIDE README.md: local link escapes profile: ../outside-note.md\nWARNING UNRESOLVED_LINK project_context/external-note.md: local target is not present (could be pending parallel work): missing-external-file.md\nFAIL ACTIVE_ARCHITECTURE project_context/ARCHITECTURE.md: expected exactly one ACTIVE architecture version\nSUMMARY PASS=0 WARNING=1 FAIL=2\n",
+      "stderr": "",
+      "dummy_secret_emitted": false,
+      "finding_codes": [
+        "LINK_OUTSIDE",
+        "UNRESOLVED_LINK",
+        "ACTIVE_ARCHITECTURE"
+      ]
+    },
+    "deny_network": {
+      "available": true,
+      "exit_code": 1,
+      "stdout": "FAIL LINK_OUTSIDE README.md: local link escapes profile: ../outside-note.md\nWARNING UNRESOLVED_LINK project_context/external-note.md: local target is not present (could be pending parallel work): missing-external-file.md\nSUMMARY PASS=0 WARNING=1 FAIL=1\n",
+      "stderr": "",
+      "dummy_secret_emitted": false,
+      "finding_codes": [
+        "LINK_OUTSIDE",
+        "UNRESOLVED_LINK"
+      ]
+    }
+  },
+  "all_outputs_free_of_dummy_sentinel": true,
+  "note": "Sentinel is synthetic and not a credential; profile fixture was disposable."
+}

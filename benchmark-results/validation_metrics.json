@@ -1,0 +1,138 @@
+{
+  "lean-v2.0-heavy:normal": {
+    "sample_count": 114,
+    "error_outcomes_excluded_from_matrix": 0,
+    "three_class_confusion": {
+      "PASS": {
+        "PASS": 48,
+        "WARNING": 1,
+        "FAIL": 0
+      },
+      "WARNING": {
+        "PASS": 0,
+        "WARNING": 21,
+        "FAIL": 0
+      },
+      "FAIL": {
+        "PASS": 0,
+        "WARNING": 0,
+        "FAIL": 44
+      }
+    },
+    "binary": {
+      "TP": 44,
+      "TN": 70,
+      "FP": 0,
+      "FN": 0,
+      "accuracy_pct": 100.0,
+      "precision_pct": 100.0,
+      "recall_pct": 100.0,
+      "specificity_pct": 100.0,
+      "f1_pct": 100.0,
+      "false_positive_rate_pct": 0.0,
+      "false_negative_rate_pct": 0.0
+    }
+  },
+  "lean-v2.0-heavy:strict": {
+    "sample_count": 114,
+    "error_outcomes_excluded_from_matrix": 0,
+    "three_class_confusion": {
+      "PASS": {
+        "PASS": 48,
+        "WARNING": 0,
+        "FAIL": 1
+      },
+      "WARNING": {
+        "PASS": 0,
+        "WARNING": 5,
+        "FAIL": 0
+      },
+      "FAIL": {
+        "PASS": 0,
+        "WARNING": 0,
+        "FAIL": 60
+      }
+    },
+    "binary": {
+      "TP": 60,
+      "TN": 53,
+      "FP": 1,
+      "FN": 0,
+      "accuracy_pct": 99.1228,
+      "precision_pct": 98.3607,
+      "recall_pct": 100.0,
+      "specificity_pct": 98.1481,
+      "f1_pct": 99.1736,
+      "false_positive_rate_pct": 1.8519,
+      "false_negative_rate_pct": 0.0
+    }
+  },
+  "lean-v2.0-medium:normal": {
+    "sample_count": 114,
+    "error_outcomes_excluded_from_matrix": 0,
+    "three_class_confusion": {
+      "PASS": {
+        "PASS": 48,
+        "WARNING": 1,
+        "FAIL": 0
+      },
+      "WARNING": {
+        "PASS": 0,
+        "WARNING": 21,
+        "FAIL": 0
+      },
+      "FAIL": {
+        "PASS": 0,
+        "WARNING": 0,
+        "FAIL": 44
+      }
+    },
+    "binary": {
+      "TP": 44,
+      "TN": 70,
+      "FP": 0,
+      "FN": 0,
+      "accuracy_pct": 100.0,
+      "precision_pct": 100.0,
+      "recall_pct": 100.0,
+      "specificity_pct": 100.0,
+      "f1_pct": 100.0,
+      "false_positive_rate_pct": 0.0,
+      "false_negative_rate_pct": 0.0
+    }
+  },
+  "lean-v2.0-medium:strict": {
+    "sample_count": 114,
+    "error_outcomes_excluded_from_matrix": 0,
+    "three_class_confusion": {
+      "PASS": {
+        "PASS": 48,
+        "WARNING": 0,
+        "FAIL": 1
+      },
+      "WARNING": {
+        "PASS": 0,
+        "WARNING": 5,
+        "FAIL": 0
+      },
+      "FAIL": {
+        "PASS": 0,
+        "WARNING": 0,
+        "FAIL": 60
+      }
+    },
+    "binary": {
+      "TP": 60,
+      "TN": 53,
+      "FP": 1,
+      "FN": 0,
+      "accuracy_pct": 99.1228,
+      "precision_pct": 98.3607,
+      "recall_pct": 100.0,
+      "specificity_pct": 98.1481,
+      "f1_pct": 99.1736,
+      "false_positive_rate_pct": 1.8519,
+      "false_negative_rate_pct": 0.0
+    }
+  }
+}

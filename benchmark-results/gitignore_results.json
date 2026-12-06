@@ -1,0 +1,41 @@
+{
+  "root": {
+    "cases": 31,
+    "expectation_matches": 31,
+    "intentionally_unignored_count": 0,
+    "unignored_sensitive_named_samples": [
+      ".secrets/token",
+      ".cache/credentials",
+      "credentials.json",
+      ".npmrc",
+      "certs/server.crt",
+      "state.sqlite"
+    ]
+  },
+  "heavy": {
+    "cases": 31,
+    "expectation_matches": 31,
+    "intentionally_unignored_count": 0,
+    "unignored_sensitive_named_samples": [
+      ".secrets/token",
+      ".cache/credentials",
+      "credentials.json",
+      ".npmrc",
+      "certs/server.crt",
+      "state.sqlite"
+    ]
+  },
+  "medium": {
+    "cases": 31,
+    "expectation_matches": 31,
+    "intentionally_unignored_count": 0,
+    "unignored_sensitive_named_samples": [
+      ".secrets/token",
+      ".cache/credentials",
+      "credentials.json",
+      ".npmrc",
+      "certs/server.crt",
+      "state.sqlite"
+    ]
+  }
+}

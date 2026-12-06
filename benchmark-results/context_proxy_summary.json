@@ -1,0 +1,18 @@
+{
+  "heavy": {
+    "scenario_count": 31,
+    "authoritative_source_available": 31,
+    "source_availability_pct": 100.0,
+    "agent_answer_accuracy": "N/A",
+    "agent_context_recall": "N/A",
+    "unnecessary_context_load": "N/A"
+  },
+  "medium": {
+    "scenario_count": 31,
+    "authoritative_source_available": 31,
+    "source_availability_pct": 100.0,
+    "agent_answer_accuracy": "N/A",
+    "agent_context_recall": "N/A",
+    "unnecessary_context_load": "N/A"
+  }
+}

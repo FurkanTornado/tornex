@@ -23,6 +23,7 @@ venv/
 *.pfx
 
 # Temporary outputs and logs
+/benchmark-output/
 *.tmp
 *.log
 

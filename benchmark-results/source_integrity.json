@@ -1,0 +1,35 @@
+{
+  "initial_local_head": "526b35647e091d93ce9aaa7a983a68baa3d21515",
+  "current_local_head": "526b35647e091d93ce9aaa7a983a68baa3d21515",
+  "local_head_unchanged": true,
+  "initial_branch": "main",
+  "current_branch": "main",
+  "branch_unchanged": true,
+  "verified_remote_main_sha": "526b35647e091d93ce9aaa7a983a68baa3d21515",
+  "remote_main_matches_initial": true,
+  "initial_worktree_status": "clean",
+  "current_tracked_diff": [],
+  "current_staged_diff": [],
+  "framework_tracked_files_changed": false,
+  "tracked_profile_files_compared_to_head": 38,
+  "tracked_profile_content_mismatches_vs_head": [],
+  "preexisting_ignored_local_files_seen_at_start": [
+    "lean-v2.0-heavy/scripts/__pycache__/check_all.cpython-314.pyc",
+    "lean-v2.0-heavy/scripts/__pycache__/test_check_all.cpython-314.pyc",
+    "lean-v2.0-medium/scripts/__pycache__/check_all.cpython-314.pyc",
+    "lean-v2.0-medium/scripts/__pycache__/test_check_all.cpython-314.pyc",
+    "lean-v2.0-medium/.DS_Store",
+    "lean-v2.0-medium/project_context/.DS_Store"
+  ],
+  "current_root_status": [
+    "?? benchmark-output/"
+  ],
+  "only_expected_untracked_output": true,
+  "isolated_clone_head": "526b35647e091d93ce9aaa7a983a68baa3d21515",
+  "isolated_clone_status": [
+    "## HEAD (no branch)"
+  ],
+  "isolated_clone_tracked_diff": [],
+  "final_remote_main_sha": "526b35647e091d93ce9aaa7a983a68baa3d21515",
+  "remote_main_unchanged_at_close": true
+}
