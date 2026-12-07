@@ -220,7 +220,7 @@ class TestContextChecker(unittest.TestCase):
         self.assertIn("ERROR CHECKER_RUNTIME", result.stderr)
 
     def test_profiles_can_run_from_independent_copies(self):
-        for profile in (ROOT / "lean-v2.0-heavy", ROOT / "lean-v2.0-medium"):
+        for profile in (ROOT / "tornex-heavy", ROOT / "tornex-medium"):
             if not (profile / "scripts/check_all.py").is_file():
                 continue
             copied = Path(self.tmp.name) / (profile.name + "-standalone")

@@ -1,8 +1,8 @@
-# Lean — Agentic Software Development Framework
+# Tornex — Agentic Software Development Framework
 
-Lean is a technology and model independent framework for organizing AI assisted software development. It uses Markdown records to keep task authority, project context, technical decisions, evidence and review outcomes understandable to people and agents.
+Tornex is a technology and model independent framework for organizing AI assisted software development. It uses Markdown records to keep task authority, project context, technical decisions, evidence and review outcomes understandable to people and agents.
 
-Lean provides a documented working method and reusable project profile. It is not an agent runtime, autonomous orchestrator, or project specific software stack.
+Tornex provides a documented working method and reusable project profile. It is not an agent runtime, autonomous orchestrator, or project specific software stack.
 
 ## What it provides
 
@@ -17,22 +17,28 @@ Lean provides a documented working method and reusable project profile. It is no
 
 | Profile | Good fit | Process detail |
 | --- | --- | --- |
-| [Lean v2.0 Heavy](lean-v2.0-heavy/) | Complex, multi component work with substantial research, contracts or architecture concerns | Detailed task and phase planning, comprehensive technical reports, broad architecture reviews |
-| [Lean v2.0 Medium](lean-v2.0-medium/) | MVPs and standard software projects where a lighter process is useful | Work package phases, L1/L2/L3 reports, change focused architecture reviews |
+| [Tornex Heavy](tornex-heavy/) | Complex, multi component work with substantial research, contracts or architecture concerns | Detailed task and phase planning, comprehensive technical reports, broad architecture reviews |
+| [Tornex Medium](tornex-medium/) | MVPs and standard software projects where a lighter process is useful | Work package phases, L1/L2/L3 reports, change focused architecture reviews |
 
-The profiles retain the same authority model, task level independent review, phase based Git workflow and mechanical document checker. Heavy and Medium differ in process detail, not automation. Lean v2.0 Light may be evaluated in the future; it is not included in this repository.
+The profiles retain the same authority model, task level independent review, phase based Git workflow and mechanical document checker. Heavy and Medium differ in process detail, not automation. Tornex Light is planned for a later v2.1 task and is not included in this release.
+
+## Versioning
+
+Tornex uses Semantic Versioning across the profiles. The original Lean v2.0 Heavy and Medium snapshot is preserved as [v2.0.0](https://github.com/FurkanTornado/tornex/releases/tag/v2.0.0). Tornex v2.1.0 is in development and has not been released.
+
+Heavy and Medium are independently installable from this repository. Light will use the same single-repository and independent-package model when its separately authorized implementation and acceptance are complete.
 
 ## Repository layout
 
 ```text
-lean-agent-framework/
+tornex/
 ├── .github/workflows/framework-check.yml
-├── lean-v2.0-heavy/
+├── tornex-heavy/
 │   ├── AGENTS.md
 │   ├── PROJECT_WORKFLOW.md
 │   ├── project_context/
 │   └── scripts/
-└── lean-v2.0-medium/
+└── tornex-medium/
     ├── AGENTS.md
     ├── PROJECT_WORKFLOW.md
     ├── project_context/
@@ -64,7 +70,7 @@ The checker is read only. It does not edit documents, update task or phase statu
 
 The repository workflow validates Heavy and Medium independently on pushes and pull requests, runs each profile's regression suite, performs strict integration checks, and verifies byte equality of the shared checker and tests. Warnings remain visible without failing a job. Each profile also keeps a standalone workflow so a copied profile can validate its own project. Workflows do not commit, push or merge.
 
-Branch protection and review requirements are repository settings and are not managed by Lean.
+Branch protection and review requirements are repository settings and are not managed by Tornex.
 
 ## License
 

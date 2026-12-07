@@ -1,12 +1,12 @@
-# Lean v2.0 Medium
+# Tornex Medium
 
 Teknoloji bağımsız, Markdown tabanlı ajan yönetimi ve teknik hafıza iskeleti. Amaç: çalışan yazılımı hızlı teslim etmek; görev yetkisini, bağımsız incelemeyi ve kanıt zincirini kaybetmemek.
 
 | Profil | Kullanım | Durum |
 |---|---|---|
-| Lean v2.0 Heavy | Karmaşık mühendislik, ayrıntılı araştırma ve denetim | Ayrıntılı geliştirme profili |
-| Lean v2.0 Medium | MVP ve standart yazılım projeleri | Bu paket |
-| Lean v2.0 Light | Çok hızlı, küçük kapsamlı işler | Gelecekte tasarlanacak |
+| Tornex Heavy | Karmaşık mühendislik, ayrıntılı araştırma ve denetim | Ayrıntılı geliştirme profili |
+| Tornex Medium | MVP ve standart yazılım projeleri | Bu paket |
+| Tornex Light | Çok hızlı, küçük kapsamlı işler | Bu sürümde henüz yok |
 
 Profil sürümü ile uygulamanın mimari sürümü farklıdır. Bu paket bir uygulama mimarisi veya ürün kararı içermez.
 

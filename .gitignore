@@ -30,3 +30,6 @@ venv/
 # Local editor settings
 .idea/
 .vscode/
+
+# Tornex internal development workspace
+/.tornex-dev/

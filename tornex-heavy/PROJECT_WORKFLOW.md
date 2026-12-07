@@ -1,4 +1,4 @@
-# Lean v2.0 Heavy — İnsanlar için çalışma rehberi
+# Tornex Heavy — İnsanlar için çalışma rehberi
 
 Bu belge insanlara yönelik açıklamadır. Bağlayıcı ajan kuralları [AGENT_RULES.md](project_context/AGENT_RULES.md) içindedir; ürün amacı ve kurulum README'de bulunur.
 

@@ -1,12 +1,12 @@
-# Lean v2.0 Heavy
+# Tornex Heavy
 
 Teknoloji bağımsız, Markdown tabanlı ajan yönetimi ve teknik hafıza iskeleti. Karmaşık, çok bileşenli ve yüksek izlenebilirlik gerektiren geliştirme süreçlerinde görev yetkisini, karar geçmişini, bağımsız incelemeyi ve doğrulama kanıtını korur.
 
 | Profil | Kullanım | Durum |
 |---|---|---|
-| Lean v2.0 Heavy | Ayrıntılı araştırma, mühendislik, sözleşme ve mimari denetim | Bu paket |
-| Lean v2.0 Medium | MVP ve standart yazılım geliştirme | Ayrı profil |
-| Lean v2.0 Light | Küçük kapsamlı, hızlı işler | Gelecekte tasarlanacak |
+| Tornex Heavy | Ayrıntılı araştırma, mühendislik, sözleşme ve mimari denetim | Bu paket |
+| Tornex Medium | MVP ve standart yazılım geliştirme | Ayrı profil |
+| Tornex Light | Küçük kapsamlı, hızlı işler | Bu sürümde henüz yok |
 
 Profil sürümü uygulamanın teknik mimari sürümünden bağımsızdır. Bu paket gerçek görev, teknik karar, onay, mimari veya ürün kaynak kodu içermez.
 

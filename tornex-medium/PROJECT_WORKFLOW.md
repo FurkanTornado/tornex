@@ -1,4 +1,4 @@
-# Lean v2.0 Medium — İnsanlar için çalışma rehberi
+# Tornex Medium — İnsanlar için çalışma rehberi
 
 Bağlayıcı ajan kuralları [AGENT_RULES.md](project_context/AGENT_RULES.md) içindedir. Bu rehber ayrı yetki kaynağı değildir.
 
