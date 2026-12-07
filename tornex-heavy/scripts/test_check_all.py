@@ -15,8 +15,19 @@ SOURCE = Path(__file__).resolve().parents[1]
 ROOT = SOURCE.parent
 
 
+def require_symlink_free(root):
+    for current, directory_names, file_names in os.walk(root, followlinks=False):
+        directory_names[:] = [name for name in directory_names if name not in {".git", "__pycache__"}]
+        file_names = [name for name in file_names if name != ".DS_Store"]
+        for name in directory_names + file_names:
+            candidate = Path(current) / name
+            if candidate.is_symlink():
+                raise RuntimeError(f"B016 temporary safety gate: refusing checker fixture copy with symlink: {candidate}")
+
+
 class TestContextChecker(unittest.TestCase):
     def setUp(self):
+        require_symlink_free(SOURCE)
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name) / "profile"
@@ -57,6 +68,19 @@ class TestContextChecker(unittest.TestCase):
 
     def test_empty_profile_bootstrap_passes(self):
         self.assertFalse(check(self.root))
+
+    def test_symlinked_source_is_refused_before_fixture_copy(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / "source"
+            source.mkdir()
+            outside = Path(temp) / "outside.md"
+            outside.write_text("controlled sentinel", encoding="utf-8")
+            try:
+                (source / "linked.md").symlink_to(outside)
+            except (NotImplementedError, OSError) as exc:
+                self.skipTest(f"symlink creation is unavailable in this environment: {exc}")
+            with self.assertRaisesRegex(RuntimeError, "B016 temporary safety gate"):
+                require_symlink_free(source)
 
     def test_required_active_fails_only_when_requested(self):
         self.assertFalse(check(self.root))
@@ -220,11 +244,14 @@ class TestContextChecker(unittest.TestCase):
         self.assertIn("ERROR CHECKER_RUNTIME", result.stderr)
 
     def test_profiles_can_run_from_independent_copies(self):
+        if not (ROOT / "scripts/check_profiles.py").is_file():
+            self.skipTest("cross-profile copies are only tested from the Tornex monorepo")
         for profile in (ROOT / "tornex-heavy", ROOT / "tornex-medium"):
             if not (profile / "scripts/check_all.py").is_file():
                 continue
+            require_symlink_free(profile)
             copied = Path(self.tmp.name) / (profile.name + "-standalone")
-            shutil.copytree(profile, copied, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
+            shutil.copytree(profile, copied, ignore=shutil.ignore_patterns("__pycache__", ".git", ".DS_Store"))
             result = subprocess.run([sys.executable, str(copied / "scripts/check_all.py")], text=True, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 

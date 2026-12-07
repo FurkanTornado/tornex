@@ -17,9 +17,9 @@ Profil sürümü ile uygulamanın mimari sürümü farklıdır. Bu paket bir uyg
 3. İlk teknik mimariyi ve kullanıcı onayını ADR ile kaydedin; [mimari kataloğunu](project_context/ARCHITECTURE.md) güncelleyin. Başlangıçta aktif mimari yoktur; ürün kodlaması yetkilendirilmeden önce tek ACTIVE sürüm bulunmalıdır.
 4. [İlk MVP planını](project_context/mvp_plans/m01_w01_mvp_plan.md) ve [faz planını](project_context/prompt_plans/m01_w01_prompt_plan.md) gerçek kapsamla doldurun. Boş satırlar örnek görev veya onay değildir.
 5. [Çalışma rehberini](PROJECT_WORKFLOW.md) kullanın; ajanlar [AGENTS.md](AGENTS.md) üzerinden başlar.
-6. Python 3.10+ ile `python3 scripts/check_all.py`, ürün geliştirmeye geçerken `--require-active`, entegrasyon öncesinde `--strict` ve `python3 -m unittest discover -s scripts -p 'test_*.py'` çalıştırın. Windows'ta gerekirse `py -3` kullanın.
+6. **B016 geçici güvenlik kısıtı:** Checker profil kökü dışındaki Markdown'ı symlink üzerinden okuyabilir. B016 giderilip bağımsız incelenene kadar `scripts/check_all.py` komutlarını güvenilmeyen proje verilerinde veya symlink içeren/doğrulanmamış çalışma alanlarında çalıştırmayın. Gerekli kontrolleri doğrudan dosya ve Git incelemesiyle yapın. Profilin Markdown/Git kullanımı Python veya checker gerektirmez.
 
-GitHub Actions, push ve PR sırasında strict mekanik kontrolleri ve regresyon testlerini çalıştırır. WARNING görünürdür fakat tek başına işi başarısız kılmaz. Ürün testleri, branch protection, Git erişimi ve birleştirme yetkisi her projede ayrıca belirlenir. İş akışı otomatik merge yapmaz.
+Root GitHub Actions, B016 açıkken checker'ı çalıştırmaz. Checker kullanan regresyon suite'ini yalnız trusted, symlink-free Tornex monorepo kaynağında çalıştırın; testler profil girdilerini geçici fixture'lara kopyalar. Trusted push ve aynı repository PR'larında önce symlink içermeyen Heavy/Medium kaynak ağaçlarını doğrular, ardından fixture regresyonlarını yürütür; fork PR'ları bu testleri atlar. Suite'i kopyalanmış standalone projede çalıştırmayın; checker o projenin Markdown'ını tarayabilir. Standalone workflow geçici olarak kaldırılmıştır. B016 düzeltmesi ve bağımsız onayından sonra root/standalone checker CI çağrıları yetkili düzeltme fazında yeniden etkinleştirilmelidir. Ürün testleri, branch protection ve merge yetkisi her projede ayrıca belirlenir.
 
 ## Kapsam
 
