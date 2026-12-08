@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Ensure both standalone profiles ship byte-identical mechanical checkers."""
+"""Ensure standalone profiles ship byte-identical mechanical checkers."""
 
 from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ("scripts/check_all.py", "scripts/test_check_all.py")
-PROFILES = ("lean-v2.0-heavy", "lean-v2.0-medium")
+PROFILES = ("tornex-heavy", "tornex-medium")
 
 
 def main() -> int:

@@ -1,4 +1,4 @@
-# Lean v2.0 Heavy — Merkezi ajan kuralları
+# Tornex Medium — Merkezi ajan kuralları
 
 ## 1. Yetki, kapsam ve kimlik
 
@@ -41,9 +41,9 @@ Güncel bilgiyi başka belgelerde kopyalamayın; bağlantı verin. Tarihsel sonu
 - **Düzeltme:** Özgün bulgu, dosya/sembol, yeniden üretim ve regresyonu izler. Yeni fazda yalnızca atanmış kusuru giderir.
 - **Bağımsız inceleme:** Git diff, gerçek kod, çağıranlar, testler ve kabul ölçütlerini bağımsız değerlendirir; uygulama raporunu tek kanıt saymaz. Ayrı yetki yoksa kod düzeltmez. Her görevin sonunda ayrı inceleme zorunludur; risk gerekçesiyle kaldırılmaz.
 
-## 4. Faz planlama, etki analizi ve paralel Git
+## 4. Faz optimizasyonu ve paralel Git
 
-Görevi araştırma, fizibilite, karar önerisi, onaylı mimari/sözleşme, uygulama, entegrasyon, regresyon ve bağımsız inceleme gibi gerçek teknik sınırlar üzerinden gerektiği kadar ayrıntılı fazlara ayırın. Her fazın girdisi, kapsamı, beklenen çıktısı, bağımlılığı ve doğrulama ölçütü açık olmalıdır. Kullanıcı kararı ve bağımsız doğrulama gerektiren kapıları tek uygulama fazında gizlemeyin. Planlama sırasında yeni gereksinim, tamamlanmış sonuç veya onay uydurmayın. Faz sırasını güncellemek açık planlama yetkisi gerektirir.
+Birbirini doğrudan izleyen, aynı bağlam ve doğrulama sınırını paylaşan adımları tek fazda gruplayın. Kullanıcı onayı, bağımsız inceleme, anlamlı sözleşme/mimari değişikliği veya başka bir işin ön koşulu gibi kapıları gizlemeyin. Sabit faz sayısı hedefi yoktur.
 
 Faz bazlı commit/PR/merge korunur; görev tamamlanana kadar bekleme zorunluluğu yoktur. Git işlemlerini yalnızca verilen yetki ile yapın. Paralel atamalar için başlamadan güncel taban commit'i, bağımlılıkları, gerçek dosya/sözleşme sınırlarını ve paylaşılan kayıtları doğrulayın. Aynı sözleşmeyi veya dosyayı çakışmalı değiştiren işleri sıralayın; paylaşılan plan/index satırları için koordinasyon yapın. Ayrı worktree/branch kullanılabilir; bağımlı faz, gereken çıktı merge edilip taban yenilenmeden eski sonuçla başlamaz. Merge öncesi güncel base/head, diff, çakışma ve test durumunu tekrar kontrol edin. Çatışmayı başka ajanın kaydını silerek çözmeyin. Otomatik merge veya dağıtık kilit şartı yoktur.
 
@@ -52,29 +52,24 @@ Faz bazlı commit/PR/merge korunur; görev tamamlanana kadar bekleme zorunluluğ
 - Mevcut koddan üretici/tüketicileri ve doğrudan/dolaylı etkileri doğrulayın. Modüler sınırlar, SOLID/DRY/KISS ve mevcut migration/şema yöntemlerini ihtiyaç ölçüsünde kullanın. Gizli bilgi eklemeyin; veri bütünlüğünü koruyun.
 - UI için gerçek onaylı görselin sürümünü ve kullanan görevi kontrol edin; görsel işlev belirtimi veya test kanıtı değildir. Duyarlı yerleşim ve erişilebilirliği değerlendirin.
 - Katalogdan tek ACTIVE sürümü çözün. İlk kurulum dışında aktif mimari olmadan ürün kodlaması yapmayın. Önce ilgili haftalık Architecture Compatibility Review kaydının güncel kapsamı ve mimari sürümü karşıladığını doğrulayın. Değişen gereksinim/sürüm veya yeni etki varsa hedefli yeniden inceleme gerekir.
-- Haftalık Architecture Compatibility Review, haftalık kapsamın tamamının aktif mimariyle uyumunu, bileşen sınırlarını, sözleşme ve veri akışını, güvenlik ve veri bütünlüğünü, önceki kararları, bağımlılıkları ve açık kapıları kanıta dayalı değerlendirir. Her görevin ilgili sonucu ayrı gösterilir; açık kapılar yalnızca etkilenen işi engeller. Uygulama ajanı yalnız kendi görevine ilişkin kaydı okur. Yeni mimari veya gereksinim oluşursa etkilenen kapsam yeniden değerlendirilir. Hafta sonu Architecture Audit gerçek kaynak kodu ve teknik kanıtlar üzerinden haftalık uyumu, sapmaları, sözleşme/bağımlılık sınırlarını, güvenliği, testleri ve kayıt tutarlılığını değerlendirir; bulgular ile önerileri açıkça ayırır.
+- Mimari değerlendirme değişiklik odaklıdır: ilgili sınır, sözleşme, tüketici, risk ve açık kapılar. Mimari etkisi yoksa kısa gerekçeli kayıt yeterlidir; kapsamlı değişiklikte etkilenen bütün alanları inceleyin.
 - Mimari değişiklik yalnız açık onay ve ADR ile yürütülür. Yeni sürümü aktive ederken eski sürümü değiştirmeden arşivleyin; katalog/ADR tutarlılığını sağlayın. Belge taşıma tek başına sürüm artırmaz. Hafta sonu Architecture Audit ayrı kayıttır; kullanıcı kabulü değildir.
 
 ## 6. Raporlama, doğrulama ve kabul
 
-Mevcut ilgili rapora yeni SNN bölümü eklemeyi tercih edin; önemli bileşen, sözleşme veya karar için yeni rapor açın. Her teknik çalışma ayrıntılı, yeniden izlenebilir kanıt üretmelidir; sabit uzunluk veya L1/L2/L3 ayrımı yoktur. Gereksiz tekrar yerine gerçek teknik bilgiyi kaydedin.
+Mevcut ilgili rapora yeni SNN bölümü eklemeyi tercih edin; önemli bileşen, sözleşme veya karar için yeni rapor açın. Rapor seviyesi iş kapsamına göre seçilir; gerekli kanıt hiçbir seviyede atlanmaz.
 
-Rapor bölümünde aşağıdaki alanları işin niteliğine göre eksiksiz karşılayın:
+| Seviye | Kullanım | Ek detay |
+|---|---|---|
+| L1 | Küçük değişiklik/bakım | Kısa, somut kanıt |
+| L2 | Özellik/entegrasyon | Teknik gerekçe, etki, kabul izlenebilirliği |
+| L3 | Mimari, karmaşık araştırma, kritik teknik sonuç | Alternatif, ölçüm, ayrıntılı bulgu ve doğrulama sınırları |
 
-- Kalıcı rapor/bölüm ve görev/faz kimliği, tarih, incelenen taban ve değişiklik aralığı (varsa).
-- Atanan kapsam, hariç tutulan işler, ön koşullar ve başlangıç durumunun kanıtı.
-- Teknik yaklaşım, ilgili alternatifler ve gerekçe; kararın sahibi ve gerçek onayı gerekiyorsa referansı.
-- Değişen tam dosya yolları, semboller, sözleşmeler ve gerçek davranış; üreticiler, tüketiciler ve etki ilişkileri.
-- Kabul ölçütü bazında kanıt, test/build/statik kontrol komutları, işletim sistemi, çalışma zamanı ve ilgili bağımlılık sürümleri, gerçek sonuçlar ve doğrulama sınırları.
-- Bulgular: benzersiz bulgu kimliği, önem derecesi, dosya/sembol, somut senaryo, yeniden üretim ve gerekli düzeltme/regresyon. Düzeltme ve yeniden inceleme özgün bulguya bağlanır.
-- Açık kararlar, engeller, çalıştırılamayan kontroller ve sonraki yetkili adım için gereken koşullar. Uygulanamaz alanın nedenini belirtin.
-- Sonuç: uygulama, doğrulama, bağımsız inceleme ve kullanıcı kabulünü birbirine karıştırmadan belirtin.
-
-Her görev sonunda bağımsız teknik inceleme zorunludur. Uygulama raporu tek başına doğruluk kanıtı değildir; tarihsel kanıtı değiştirmeyin.
+Her bölümde kimlik, tarih, seviye, kapsam, değişen dosya/sembol (varsa), etkiler, gerçek test komutu/ortam/sonuç, açık bulgular ve sonuç bulunur. Gerekli alan uygulanamazsa nedenini belirtin; sahte test veya onay üretmeyin. Bağımsız inceleme her görev için gereklidir, rapor seviyesi bunu değiştirmez.
 
 Rapor indeksine bölüm bağlantısı, görev/faz eşlemesi, doğrulanmış etki ilişkisi ve gereken açık kapı yönlendirmesini ekleyin. İndeks ikinci durum tablosu değildir. Büyüdüğünde yalnız açık bakım yetkisiyle parçalara ayırın; giriş noktası ve eski bağlantılar korunmalıdır.
 
-Uygun ürün test/build/statik kontrollerini çalıştırın. Belge değişikliklerinde zorunlu dosya ve klasörleri, Markdown bağlantılarını, anchor ve görsel yollarını, kalıcı kimlikleri, plan bağımlılıklarını, durum/kanıt kayıtlarını, ADR ve tek ACTIVE sürüm tutarlılığını inceleyin. Depoda mevcut doğrulayıcılar varsa kullanın; yoksa mekanik kontrolleri elle veya uygun yerel komutlarla gerçekleştirin. Zorunlu kontrol çalışmadıysa nedenini ve ortamı raporlayın. Çalıştırılmayan kontrolü başarılı saymayın. Platform ve sürümleri kaydedin; çoklu platform şartı varsa uygulayın. Mekanik doğrulama anlamsal incelemenin yerine geçmez.
+Uygun ürün test/build/statik kontrollerini ve belge değişikliklerinde `python3 scripts/check_all.py` komutunu çalıştırın (ürün uygulamasında `--require-active` ekleyin). Zorunlu kontrol çalışmadıysa nedeni ve ortamı raporlayın. Mekanik doğrulama, anlamsal incelemenin yerine geçmez. Platform ve sürümleri kaydedin; projeye özgü çoklu platform şartı varsa uygulayın.
 
 Her kabul ölçütünü PASS, FAIL veya doğrulanamadı olarak kanıta bağlayın. Uygulama, doğrulama, bağımsız inceleme ve kullanıcı kabulü farklıdır. Görev düzeyindeki nihai kabulü yalnız açık yetki ve gerçek kullanıcı/ekip onayıyla MVP planına yazın. Tarihsel FAIL/FIX_REQUIRED korunur.
 

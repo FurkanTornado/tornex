@@ -15,8 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         profile:
-          - lean-v2.0-heavy
-          - lean-v2.0-medium
+          - tornex-heavy
+          - tornex-medium
     defaults:
       run:
         working-directory: ${{ matrix.profile }}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only, standard-library checks for a Lean profile's Markdown records."""
+"""Read-only, standard-library checks for a Tornex profile's Markdown records."""
 
 from __future__ import annotations
 
