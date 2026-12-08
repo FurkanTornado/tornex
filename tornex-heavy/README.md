@@ -6,7 +6,7 @@ Teknoloji bağımsız, Markdown tabanlı ajan yönetimi ve teknik hafıza iskele
 |---|---|---|
 | Tornex Heavy | Ayrıntılı araştırma, mühendislik, sözleşme ve mimari denetim | Bu paket |
 | Tornex Medium | MVP ve standart yazılım geliştirme | Ayrı profil |
-| Tornex Light | Küçük kapsamlı, hızlı işler | Bu sürümde henüz yok |
+| Tornex Light | Küçük, odaklı işler | Ayrı profil var; bağımsız inceleme/kabul bekliyor |
 
 Profil sürümü uygulamanın teknik mimari sürümünden bağımsızdır. Bu paket gerçek görev, teknik karar, onay, mimari veya ürün kaynak kodu içermez.
 

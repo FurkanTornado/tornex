@@ -51,7 +51,7 @@ Yalnızca katalogdaki tek ACTIVE teknik mimari bağlayıcıdır. Değişiklik i�
 
 ## Medium ile farkı
 
-Heavy ayrıntılı faz ve teknik kanıt yapısını ve kapsamlı haftalık mimari değerlendirmeyi esas alır. Medium aynı yetki ve kabul kapılarıyla daha geniş iş paketleri, L1/L2/L3 raporlama ve değişiklik odaklı mimari denetim sunar. Standart mekanik doğrulama, görev bazlı bağımsız inceleme ve faz bazlı Git iş akışı iki profilde ortaktır. Light henüz tanımlanmamıştır.
+Heavy ayrıntılı faz ve teknik kanıt yapısını ve kapsamlı haftalık mimari değerlendirmeyi esas alır. Medium aynı yetki ve kabul kapılarıyla daha geniş iş paketleri, L1/L2/L3 raporlama ve değişiklik odaklı mimari denetim sunar. Standart mekanik doğrulama, görev bazlı bağımsız inceleme ve faz bazlı Git iş akışı iki profilde ortaktır. Light ayrı ve daha kısa bir profil olarak geliştirilmiştir; bağımsız inceleme ve ürün kabulü beklenir.
 
 ## Mekanik belge doğrulama
 

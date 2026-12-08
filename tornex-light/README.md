@@ -1,0 +1,23 @@
+# Tornex Light
+
+Markdown ve Git ile çalışan, düşük başlangıç yüküne sahip ajan geliştirme profili. Ajan runtime'ı veya proje kodu değildir.
+
+> **Durum:** Bağımsız inceleme ve ürün kabulü bekleniyor. Bu profil mevcut Medium kurallarını veya `.tornex-dev/` içeriğini kendi başına değiştirmez.
+
+## Kurulum
+
+1. Bu klasörün içeriğini yeni veya mevcut proje repository'sine kopyalayın. Mevcut dosyaları incelemeden üzerine yazmayın.
+2. Proje README'sini, gerçek kapsamı ve kurulum/test komutlarını anlatacak şekilde düzenleyin.
+3. [MVP planı](project_context/mvp_plans/mvp_plan_template.md) ve [prompt planı](project_context/prompt_plans/prompt_plan_template.md) içindeki örnek alanları gerçek görev/kimliklerle doldurun. Boş şablon görev veya yetki değildir.
+4. Ürün kodundan önce tek ACTIVE mimariyi ve gerekiyorsa kullanıcı onaylı ADR'yi kaydedin.
+5. [İş akışını](PROJECT_WORKFLOW.md) ve görev promptunun sınırlarını izleyin.
+
+Light için Python, checker, servis, veritabanı, model, ağ erişimi veya üçüncü taraf paket gerekmez. Paket `scripts/` içermez. **B016 geçici güvenlik sınırı:** Heavy/Medium checker'ı dış kaynak Markdown'ını symlink üzerinden okuyabilir. Bu Light paketi bilerek checker içermez; Light kullanımı için harici checker çalıştırmayın. Gerekli kontrolleri dosya, Git ve proje testleriyle yapın.
+
+## İçerik
+
+- `AGENTS.md` ve `project_context/AGENT_RULES.md`: ajan girişi ve bağlayıcı süreç sınırları.
+- `PROJECT_WORKFLOW.md`: kurulumdan inceleme ve kabule kadar insan/ajan akışı.
+- `project_context/`: başlangıç mimari kataloğu, ADR indeksi, asgari MVP/prompt planı, rapor indeksi ve rapor şablonu.
+
+Şablonlar başlangıç iskeletidir. Projeye ait görev, mimari, ADR, rapor veya kullanıcı kararı içermez. Lisans seçilmeden dağıtım lisansı varsaymayın.
