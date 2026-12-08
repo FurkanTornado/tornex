@@ -37,7 +37,7 @@ Kimliklerin, durumların, rapor seviyelerinin ve bilgi sahipliğinin tanımı me
 
 ## Medium ile Heavy arasındaki fark
 
-Medium, Heavy'nin tek yetkili kaynak ve inceleme kapılarını korur. Daha geniş ama yönetilebilir fazlar, orantılı raporlar, mekanik doğrulama ve değişiklik odaklı mimari inceleme ile tekrarı azaltır. Görev bazlı inceleme ve mevcut faz bazlı Git akışı değiştirilmez. Light bu pakette tanımlanmamıştır.
+Medium, Heavy'nin tek yetkili kaynak ve inceleme kapılarını korur. Daha geniş ama yönetilebilir fazlar, orantılı raporlar, mekanik doğrulama ve değişiklik odaklı mimari inceleme ile tekrarı azaltır. Görev bazlı inceleme ve mevcut faz bazlı Git akışı değiştirilmez. Light ayrı ve daha kısa bir profil olarak geliştirilmiştir; bağımsız inceleme ve ürün kabulü beklenir.
 
 ## Mekanik belge doğrulama
 

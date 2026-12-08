@@ -19,14 +19,15 @@ Tornex provides a documented working method and reusable project profile. It is 
 | --- | --- | --- |
 | [Tornex Heavy](tornex-heavy/) | Complex, multi component work with substantial research, contracts or architecture concerns | Detailed task and phase planning, comprehensive technical reports, broad architecture reviews |
 | [Tornex Medium](tornex-medium/) | MVPs and standard software projects where a lighter process is useful | Work package phases, L1/L2/L3 reports, change focused architecture reviews |
+| [Tornex Light](tornex-light/) | Small, focused tasks and low-overhead project setup | Compact plans, targeted context loading, short evidence reports |
 
-The profiles retain the same authority model, task level independent review, phase based Git workflow and mechanical document checker. Heavy and Medium differ in process detail, not automation. Tornex Light is planned for a later v2.1 task and is not included in this release.
+All profiles retain user-given authority, persistent IDs, architecture and ADR gates, evidence, independent review, phase based Git, and separate user acceptance. Heavy and Medium include an optional Python checker; Light is scripts-free and does not require Python or another runtime. Light's independent review and product acceptance are pending. The B016 checker restriction remains in effect.
 
 ## Versioning
 
 Tornex uses Semantic Versioning across the profiles. The original Lean v2.0 Heavy and Medium snapshot is preserved as [v2.0.0](https://github.com/FurkanTornado/tornex/releases/tag/v2.0.0). Tornex v2.1.0 is in development and has not been released.
 
-Heavy and Medium are independently installable from this repository. Light will use the same single-repository and independent-package model when its separately authorized implementation and acceptance are complete.
+Each profile is independently installable from this repository. Light does not replace an existing project's selected workflow; independent review, product acceptance, and any active-profile transition are separate decisions.
 
 ## Repository layout
 
@@ -38,11 +39,15 @@ tornex/
 │   ├── PROJECT_WORKFLOW.md
 │   ├── project_context/
 │   └── scripts/
-└── tornex-medium/
+├── tornex-medium/
+│   ├── AGENTS.md
+│   ├── PROJECT_WORKFLOW.md
+│   ├── project_context/
+│   └── scripts/
+└── tornex-light/
     ├── AGENTS.md
     ├── PROJECT_WORKFLOW.md
-    ├── project_context/
-    └── scripts/
+    └── project_context/
 ```
 
 Each profile is self contained. Copy its contents into a new project repository, then adapt its project README, plans, architecture and actual checks to that project. Preserve its `AGENTS.md` entry point and centralized `project_context/AGENT_RULES.md` ownership model. Do not copy an empty plan as a real assignment, decision or approval.
