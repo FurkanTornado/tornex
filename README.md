@@ -49,7 +49,9 @@ Each profile is self contained. Copy its contents into a new project repository,
 
 ## Mechanical document checks
 
-Each profile includes a standard library Python checker and tests. From a profile directory, run:
+Each profile includes an optional standard library Python checker and checker-backed regression tests. The commands below are references; the checker is not required for Markdown/Git use.
+
+> **Temporary B016 security restriction:** the current checker may read Markdown through a symlink that resolves outside the profile root. Until B016 is fixed and independently reviewed, do not run `scripts/check_all.py` or its regression suite on untrusted project data or in a workspace with unverified symlinks. Run the regression suite only from trusted, symlink-free Tornex monorepo sources; it copies profile inputs into disposable fixtures. Use direct file and Git checks meanwhile. The profile works without Python or the checker.
 
 ```bash
 python3 scripts/check_all.py
@@ -68,7 +70,7 @@ The checker is read only. It does not edit documents, update task or phase statu
 
 ## GitHub Actions
 
-The repository workflow validates Heavy and Medium independently on pushes and pull requests, runs each profile's regression suite, performs strict integration checks, and verifies byte equality of the shared checker and tests. Warnings remain visible without failing a job. Each profile also keeps a standalone workflow so a copied profile can validate its own project. Workflows do not commit, push or merge.
+While B016 is open, root CI omits checker runs and executes fixture-backed regression tests only on trusted pushes and same-repository PRs after rejecting symlinked profile trees; fork PRs skip those tests. The shared-validator job only compares file copies. Standalone profile workflows are temporarily removed because their tests would copy and checker-scan user project Markdown. Restore root and standalone checker CI only after the authorized B016 fix passes independent review. Workflows do not commit, push or merge.
 
 Branch protection and review requirements are repository settings and are not managed by Tornex.
 

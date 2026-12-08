@@ -1,8 +1,12 @@
 # Mekanik doğrulama
 
+> **B016 geçici güvenlik kısıtı:** Checker, profil kökü dışındaki Markdown'ı symlink üzerinden okuyabilir. B016 kalıcı olarak düzeltilip bağımsız incelenene kadar aşağıdaki checker CLI komutlarını güvenilmeyen proje verilerinde veya symlink içeren/doğrulanmamış çalışma alanlarında **çalıştırmayın**. Python ve checker, Markdown/Git tabanlı Tornex kullanımının ön koşulu değildir.
+
 Heavy doğrulayıcı Medium profiliyle aynı standart kütüphane uygulamasını içerir. Python 3.10+ yeterlidir. Araç salt okunur; belgeleri, görev/faz durumlarını, mimariyi veya Git'i değiştirmez. PASS teknik doğruluk veya kullanıcı kabulü değildir.
 
 ## Komutlar
+
+Komut listesi CLI referansıdır; B016 kapanana kadar çalışma talimatı değildir. Regresyon suite'i profil belgelerinin tümünü geçici alana kopyalayıp checker'ı fixture üzerinde çalıştırır. Suite'i yalnız güvenilir, symlink-free Tornex monorepo kaynağında kullanın; kopyalanmış kullanıcı projesindeki checker-backed suite'e izin veren standalone workflow geçici olarak kaldırılmıştır. Monorepo CI fork PR'larda bu suite'i atlar.
 
 ```bash
 python3 scripts/check_all.py

@@ -69,13 +69,13 @@ Her bölümde kimlik, tarih, seviye, kapsam, değişen dosya/sembol (varsa), etk
 
 Rapor indeksine bölüm bağlantısı, görev/faz eşlemesi, doğrulanmış etki ilişkisi ve gereken açık kapı yönlendirmesini ekleyin. İndeks ikinci durum tablosu değildir. Büyüdüğünde yalnız açık bakım yetkisiyle parçalara ayırın; giriş noktası ve eski bağlantılar korunmalıdır.
 
-Uygun ürün test/build/statik kontrollerini ve belge değişikliklerinde `python3 scripts/check_all.py` komutunu çalıştırın (ürün uygulamasında `--require-active` ekleyin). Zorunlu kontrol çalışmadıysa nedeni ve ortamı raporlayın. Mekanik doğrulama, anlamsal incelemenin yerine geçmez. Platform ve sürümleri kaydedin; projeye özgü çoklu platform şartı varsa uygulayın.
+Uygun ürün test/build/statik kontrollerini çalıştırın. **B016 geçici güvenlik kısıtı:** checker, symlink üzerinden profil kökü dışındaki Markdown'ı okuyabilir; B016 kalıcı olarak düzeltilip bağımsız doğrulanana kadar checker'ı güvenilmeyen veya symlink içeren/doğrulanmamış çalışma alanlarında çalıştırmayın. Gerekli kontrolleri doğrudan dosya, indeks ve Git incelemesiyle yapın. Root CI checker çağrısını kapatır, trusted push/same-repo PR'da symlink-free monorepo fixture testlerini çalıştırır ve fork PR'da atlar. Standalone test workflow'ları kullanıcı proje Markdown'ına checker çağrısı riski nedeniyle kaldırılmıştır. Zorunlu kontrol çalışmadıysa nedeni ve ortamı raporlayın. Mekanik doğrulama anlamsal incelemenin yerine geçmez.
 
 Her kabul ölçütünü PASS, FAIL veya doğrulanamadı olarak kanıta bağlayın. Uygulama, doğrulama, bağımsız inceleme ve kullanıcı kabulü farklıdır. Görev düzeyindeki nihai kabulü yalnız açık yetki ve gerçek kullanıcı/ekip onayıyla MVP planına yazın. Tarihsel FAIL/FIX_REQUIRED korunur.
 
 ### Mekanik belge kontrolü
 
-- Belge veya kayıt yapısı değiştiğinde `python3 scripts/check_all.py` çalıştırın; ürün geliştirme yetkisi öncesinde `--require-active`, entegrasyon/merge öncesinde `--strict` kullanın. Uygun olduğunda iki seçeneği birlikte verin.
+- Geçici B016 güvenlik politikası tamamlanana kadar checker CLI komutlarını çalıştırma talimatı saymayın. B016 düzeltmesi bağımsız incelendikten sonra yetkili checker düzeltme fazı root ve standalone CI çağrılarını yeniden etkinleştirir.
 - PASS yalnız desteklenen mekanik kontrollerin tamamlandığını gösterir. WARNING, güvenilir biçimde kesin ihlal kanıtlanamayan veya henüz geçici olan durumu görünür kılar; normal doğrulama/CI'yi tek başına başarısız yapmaz. FAIL doğrulanmış yapısal ihlaldir; strict mod ayrıca entegrasyona girmemesi gereken çözümlenmemiş referansları başarısız kılar.
 - Doğrulayıcı salt okunurdur; belge, durum, karar, Git veya kabul üzerinde işlem yapmaz. Çıktıyı teknik değerlendirme saymayın. Bağımsız görev incelemesi ve kullanıcı kabulü zorunlu kapılar olarak kalır.
 - Ayrıştırılamayan tablo ve desteklenmeyen Markdown bağlantı biçimleri raporlanabilir; sessizce PASS sayılmaz. Açık paralel çalışma referansı `TEMPORARY` olarak işaretlenebilir; strict entegrasyondan önce gerçek hedefle çözülmelidir.

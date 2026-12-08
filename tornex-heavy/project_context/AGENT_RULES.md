@@ -80,7 +80,9 @@ Her kabul ölçütünü PASS, FAIL veya doğrulanamadı olarak kanıta bağlayı
 
 ### Mekanik belge kontrolü
 
-- Belge veya kayıt yapısı değiştiğinde `python3 scripts/check_all.py` çalıştırın; ürün geliştirme yetkisi öncesinde `--require-active`, entegrasyon/merge öncesinde `--strict` kullanın. Uygun olduğunda iki seçeneği birlikte verin.
+**B016 geçici güvenlik kısıtı:** Checker, symlink üzerinden profil kökü dışındaki Markdown içeriğini okuyabilir. B016 kalıcı olarak düzeltilip bağımsız doğrulanana kadar checker'ı güvenilmeyen veya symlink içeren/doğrulanmamış çalışma alanlarında çalıştırmayın. Gerekli kontrolleri doğrudan dosya, indeks ve Git incelemesiyle yapın. Root CI checker çağrısını kapatır, trusted push/same-repo PR'da symlink-free monorepo fixture testlerini çalıştırır ve fork PR'da atlar. Standalone test workflow'ları kullanıcı proje Markdown'ına checker çağrısı riski nedeniyle kaldırılmıştır.
+
+- Geçici B016 politikası tamamlanana kadar checker komutlarını çalıştırma talimatı saymayın. B016 düzeltmesi bağımsız incelendikten sonra yetkili checker düzeltme fazı root ve standalone CI çağrılarını yeniden etkinleştirir.
 - PASS yalnız desteklenen mekanik kontrollerin tamamlandığını gösterir. WARNING, güvenilir biçimde kesin ihlal kanıtlanamayan veya henüz geçici olan durumu görünür kılar; normal doğrulama/CI'yi tek başına başarısız yapmaz. FAIL doğrulanmış yapısal ihlaldir; strict mod ayrıca entegrasyona girmemesi gereken çözümlenmemiş referansları başarısız kılar.
 - Doğrulayıcı salt okunurdur; belge, durum, karar, Git veya kabul üzerinde işlem yapmaz. Çıktıyı teknik değerlendirme saymayın. Bağımsız görev incelemesi ve kullanıcı kabulü zorunlu kapılar olarak kalır.
 - Ayrıştırılamayan tablo ve desteklenmeyen Markdown bağlantı biçimleri raporlanabilir; sessizce PASS sayılmaz. Açık paralel çalışma referansı `TEMPORARY` olarak işaretlenebilir; strict entegrasyondan önce gerçek hedefle çözülmelidir.
