@@ -8,11 +8,30 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from check_all import check
 
 SOURCE = Path(__file__).resolve().parents[1]
 ROOT = SOURCE.parent
+PROFILE_NAMES = ("tornex-heavy", "tornex-medium")
+
+
+def require_tornex_monorepo(root, source):
+    root = Path(root).resolve()
+    source = Path(source).resolve()
+    expected_sources = {root / name for name in PROFILE_NAMES}
+    required_paths = [root / "scripts/check_profiles.py"]
+    required_paths.extend(root / name / "scripts/check_all.py" for name in PROFILE_NAMES)
+    if (
+        not (root / ".git").exists()
+        or source not in expected_sources
+        or any(not path.is_file() for path in required_paths)
+    ):
+        raise RuntimeError(
+            "B016 temporary safety gate: test suite requires the Tornex monorepo "
+            "with Heavy and Medium profiles before fixture copy or checker execution"
+        )
 
 
 def require_symlink_free(root):
@@ -27,7 +46,10 @@ def require_symlink_free(root):
 
 class TestContextChecker(unittest.TestCase):
     def setUp(self):
-        require_symlink_free(SOURCE)
+        require_tornex_monorepo(ROOT, SOURCE)
+        require_symlink_free(ROOT / "scripts")
+        for profile_name in PROFILE_NAMES:
+            require_symlink_free(ROOT / profile_name)
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name) / "profile"
@@ -81,6 +103,20 @@ class TestContextChecker(unittest.TestCase):
                 self.skipTest(f"symlink creation is unavailable in this environment: {exc}")
             with self.assertRaisesRegex(RuntimeError, "B016 temporary safety gate"):
                 require_symlink_free(source)
+
+    def test_suite_refuses_non_monorepo_before_copy_or_checker(self):
+        with tempfile.TemporaryDirectory() as temp:
+            module = sys.modules[__name__]
+            isolated_case = TestContextChecker("test_empty_profile_bootstrap_passes")
+            result = unittest.TestResult()
+            with mock.patch.object(module, "ROOT", Path(temp)):
+                with mock.patch.object(shutil, "copytree") as copytree:
+                    with mock.patch.object(module, "check") as checker:
+                        unittest.TestSuite([isolated_case]).run(result)
+            self.assertEqual(len(result.errors), 1)
+            self.assertIn("Tornex monorepo", result.errors[0][1])
+            copytree.assert_not_called()
+            checker.assert_not_called()
 
     def test_required_active_fails_only_when_requested(self):
         self.assertFalse(check(self.root))
