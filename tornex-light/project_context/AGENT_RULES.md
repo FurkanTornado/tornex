@@ -46,3 +46,7 @@ Görev kabulini yalnız gerçek kullanıcı/ekip kararıyla MVP planına yazın;
 - Çalıştırılmayan test, build veya kontrol PASS değildir. Çalışma alanındaki her symlink'i ve güven sınırını kontrol etmeden checker kullanan Heavy/Medium testlerini başlatmayın.
 - Commit, push, PR ve merge yalnız açık yetki ile; başlamadan repo, base ve çalışma ağacını doğrulayın. PR öncesi güncel base/head/diff, gerekli GitHub kontrolleri ve çakışmaları kontrol edin. Bağımlı faz güncel çıktı merge edilmeden başlamaz.
 - `.tornex-dev/` proje/repo içinde yerelse yerel bellek olarak Git dışı tutulur. Bu profildeki boş şablonlar gerçek plan veya onay sayılmaz.
+
+## Prompt hazırlama
+
+Prompt hazırlama görevi açıkça atanmışsa (planlama içinde prompt hazırlama ayrıca istenmişse dahil), [PROMPT_RULES.md](../PROMPT_RULES.md) rehberini okuyun. Bu rehber normal uygulama, inceleme veya araştırma görevlerinin başlangıç okuma setine eklenmez.
