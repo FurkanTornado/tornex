@@ -35,7 +35,7 @@ Güncel bilgiyi başka belgelerde kopyalamayın; bağlantı verin. Tarihsel sonu
 
 Önce görev promptunu, kök AGENTS ve bu dosyayı okuyun. Rapor indeksinde görev/faz veya bileşen üzerinden arayın; ilgili SNN bölümlerini, gerçek kodu, tüketicileri ve testleri inceleyin. MVP ve prompt planını yalnızca gerekli görev/faz düzeyinde açın; tamamını varsayılan olarak okumayın. Mimari, ADR ve görsel kayıtlarına ilgili sınırları doğrulamak için başvurun. İndeks kaydı olmaması etkisizlik kanıtı değildir.
 
-- **Planlama/şef:** İlgili planı, bağımlılıkları, raporları ve mimariyi araştırır; açık yetkiyle plan/prompt hazırlar. Kullanıcı kararını veya uygulama yetkisini varsaymaz.
+- **Planlama/şef:** İlgili planı, bağımlılıkları, raporları ve mimariyi araştırır; açık yetkiyle plan/prompt hazırlar. Kullanıcı kararını veya uygulama yetkisini varsaymaz. Prompt hazırlama görevi açıkça atanmışsa (planlama içinde prompt hazırlama ayrıca istenmişse dahil), [PROMPT_RULES.md](../PROMPT_RULES.md) rehberini okuyun.
 - **Araştırma/durum:** Alternatifler, kanıtlar ve açık kararları ayırır. Yetkisiz ürün kodu veya plan değişikliği yapmaz.
 - **Uygulama:** Atanmış fazı uygular, etkileri doğrular, testleri çalıştırır, yetkili faz kaydını ve ilgili rapor/index bağlantılarını günceller.
 - **Düzeltme:** Özgün bulgu, dosya/sembol, yeniden üretim ve regresyonu izler. Yeni fazda yalnızca atanmış kusuru giderir.
