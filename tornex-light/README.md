@@ -12,12 +12,13 @@ Markdown ve Git ile çalışan, düşük başlangıç yüküne sahip ajan geliş
 4. Ürün kodundan önce tek ACTIVE mimariyi ve gerekiyorsa kullanıcı onaylı ADR'yi kaydedin.
 5. [İş akışını](PROJECT_WORKFLOW.md) ve görev promptunun sınırlarını izleyin.
 
-Light için Python, checker, servis, veritabanı, model, ağ erişimi veya üçüncü taraf paket gerekmez. Paket `scripts/` içermez. **B016 geçici güvenlik sınırı:** Heavy/Medium checker'ı dış kaynak Markdown'ını symlink üzerinden okuyabilir. Bu Light paketi bilerek checker içermez; Light kullanımı için harici checker çalıştırmayın. Gerekli kontrolleri dosya, Git ve proje testleriyle yapın.
+Light'ın normal Markdown/Git akışı Python, checker, servis, veritabanı, model, ağ erişimi veya üçüncü taraf paket gerektirmez. İsteğe bağlı standart kütüphane checker'ı [scripts/](scripts/README.md) altındadır ve Light'ın gerekli iş akışının parçası değildir. Checker dosyaları değiştirmez; yalnız güvenilir, symlink içermeyen bir çalışma alanında çalıştırılmalı ve seçilen tarama kökünün dışındaki içeriğe erişmemelidir.
 
 ## İçerik
 
 - `AGENTS.md` ve `project_context/AGENT_RULES.md`: ajan girişi ve bağlayıcı süreç sınırları.
 - `PROJECT_WORKFLOW.md`: kurulumdan inceleme ve kabule kadar insan/ajan akışı.
+- `scripts/`: Markdown/Git akışından bağımsız, isteğe bağlı checker ve sentetik testleri.
 - `project_context/`: başlangıç mimari kataloğu, ADR indeksi, asgari MVP/prompt planı, rapor indeksi ve rapor şablonu.
 
 Şablonlar başlangıç iskeletidir. Projeye ait görev, mimari, ADR, rapor veya kullanıcı kararı içermez. Lisans seçilmeden dağıtım lisansı varsaymayın.
