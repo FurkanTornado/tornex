@@ -42,7 +42,7 @@ Görev kabulini yalnız gerçek kullanıcı/ekip kararıyla MVP planına yazın;
 
 ## Güvenli doğrulama ve Git
 
-- Bu profil Markdown/Git ile çalışır; Python/checker/servis zorunlu değildir. Light paketi B016 nedeniyle checker içermez. Harici checker'ı kullanıcı verisi veya doğrulanmamış symlink bulunan alanda çalıştırmayın; bu kuralı ihlal eden komutu başarılı saymayın. Doğrudan dosya, Git ve gerçek proje testleriyle doğrulayın.
+- Bu profil Markdown/Git ile çalışır; Python/checker/servis zorunlu değildir. İsteğe bağlı `scripts/check_light.py` standart kütüphaneyi kullanır, ağ erişmez, dosya yazmaz ve `.git/` ile `.tornex-dev/` dizinlerini taramaz. Taradığı kökteki symlink'leri içerik okumadan önce reddeder; içerik erişimini kök dizin tanıtıcısına göreli ve symlink takip etmeyen açılışlarla sınırlar. Güvenilmeyen veya symlink içeren çalışma alanında çalıştırmayın.
 - Çalıştırılmayan test, build veya kontrol PASS değildir. Çalışma alanındaki her symlink'i ve güven sınırını kontrol etmeden checker kullanan Heavy/Medium testlerini başlatmayın.
 - Commit, push, PR ve merge yalnız açık yetki ile; başlamadan repo, base ve çalışma ağacını doğrulayın. PR öncesi güncel base/head/diff, gerekli GitHub kontrolleri ve çakışmaları kontrol edin. Bağımlı faz güncel çıktı merge edilmeden başlamaz.
 - `.tornex-dev/` proje/repo içinde yerelse yerel bellek olarak Git dışı tutulur. Bu profildeki boş şablonlar gerçek plan veya onay sayılmaz.
