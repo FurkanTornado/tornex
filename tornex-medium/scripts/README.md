@@ -1,12 +1,12 @@
 # Mekanik doğrulama
 
-> **B016 geçici güvenlik kısıtı:** Checker, profil kökü dışındaki Markdown'ı symlink üzerinden okuyabilir. B016 kalıcı olarak düzeltilip bağımsız incelenene kadar aşağıdaki checker CLI komutlarını güvenilmeyen proje verilerinde veya symlink içeren/doğrulanmamış çalışma alanlarında **çalıştırmayın**. Python ve checker, Markdown/Git tabanlı Tornex kullanımının ön koşulu değildir.
+Checker ve regresyon suite'i isteğe bağlıdır; Markdown/Git tabanlı Tornex kullanımı için Python gerekmez. Checker yalnız seçilen profil kökü altındaki düzenli Markdown dosyalarını denetler ve incelenen yollardaki symlink veya desteklenmeyen dosya türlerinde fail-closed davranır.
 
 `check_all.py`, Python 3.10+ standart kütüphanesiyle çalışır. Salt okunur; Markdown dosyalarını, görev/faz durumlarını, mimariyi veya Git'i değiştirmez. Çıktı teknik doğruluk ya da kullanıcı kabulü anlamına gelmez.
 
 ## Komutlar
 
-Komut listesi CLI referansıdır; B016 kapanana kadar çalışma talimatı değildir. Regresyon suite'i profil belgelerinin tümünü geçici alana kopyalayıp checker'ı fixture üzerinde çalıştırır. Suite'i yalnız güvenilir, symlink-free Tornex monorepo kaynağında kullanın; kopyalanmış kullanıcı projesindeki checker-backed suite'e izin veren standalone workflow geçici olarak kaldırılmıştır. Monorepo CI fork PR'larda bu suite'i atlar.
+Komut listesi checker CLI referansıdır. Regresyon testlerinin çoğu sentetik fixture'ları geçici dizinde oluşturur. Tek monorepo entegrasyon testi, kaynak profilleri geçici alana kopyalamadan önce üç profil ağacını ve kök `scripts/` dizinini symlink açısından denetler. Root CI, bu suite'i üç profilde trusted push ve aynı-repository PR'larında çalıştırır; fork PR'ları profil işini atlar. Ayrı standalone profile workflow'u yapılandırılmamıştır.
 
 ```bash
 python3 scripts/check_all.py
@@ -36,11 +36,11 @@ Her bulgu düzey, kararlı kod, dosya ve mümkünse satır ile verilir. En sonda
 
 - Giriş belgeleri ve zorunlu dizinler.
 - Yönetilen Markdown'daki göreli inline bağlantılar ve desteklenen başlık/HTML anchor biçimleri.
-- Mimari sürümleri, tek ACTIVE sürüm, ADR kayıtları ve ACTIVE mimari için ACCEPTED ADR.
+- Mimari sürümleri, tek ACTIVE sürüm, ADR kayıtları, `ARCHITECTURE.md` ile `adr/INDEX.md` arasındaki ADR belge bağlantısı tutarlılığı ve ACTIVE mimari için ACCEPTED ADR. Serbest metinli ADR gövdelerindeki sürüm ifadeleri yeni metadata şeması tanımlanmadığından mekanik kapsam dışındadır ve bağımsız teknik incelemede değerlendirilir.
 - MVP görevleri, Prompt Plan fazları, kalıcı kimlik tekrarları ve faz durumları.
-- Bilinen faz bağımlılıkları, döngüler ve açık `TEMPORARY` olarak işaretlenmiş geçici referanslar.
+- Bilinen faz bağımlılıkları, derin DAG'ları özyinelemesiz işleyen döngü kontrolü ve açık `TEMPORARY` olarak işaretlenmiş geçici referanslar.
 - COMPLETED fazların kanıt bağlantıları; henüz devam eden fazlarda eksik kanıt WARNING'dir.
-- Rapor dosyası ve bölüm kimlikleri ile tarihsel düzeltme ilişkileri.
+- `project_context/reports/` altındaki (doğrudan veya izinli alt dizinlerdeki; yeni hiyerarşi şeması eklenmeden) rapor dosyalarında `MNN-WNN-RPT-NNN` kimlik ve rapor içi `SNN` bölüm tekilliği ile tarihsel düzeltme ilişkileri.
 
 ## Markdown alt kümesi ve sınırlar
 
@@ -54,4 +54,4 @@ Kayıt tablosu içinde tanınan ancak henüz listelenmeyen faz bağımlılığı
 
 Doğrulayıcı branch/worktree/lock yönetmez, başka branch'i değiştirmez ve ajan yetkisini genişletmez. Ajanın her görevde kaynak kod ve testleri yeniden okuması gerekmez; komutu çalıştırıp gerekli çıktı ve özetleri incelemesi yeterlidir. Görev bazlı bağımsız teknik inceleme, faz bazlı Git süreci ve kullanıcı kabulü ayrı kalır.
 
-Ana depo Heavy ve Medium kopyalarının eşitliğini `python3 scripts/check_profiles.py` ile kontrol eder. Bu dosyalar profiller ayrı projelere kopyalandığında kendi başına çalışır.
+Ana depo Heavy, Medium ve Light kopyalarının eşitliğini `python3 scripts/check_profiles.py` ile kontrol eder. Bu dosyalar profiller ayrı projelere kopyalandığında kendi başına çalışır; Light profili `scripts/` olmadan scriptsiz olarak da kullanılabilir.

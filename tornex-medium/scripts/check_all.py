@@ -12,21 +12,26 @@ import stat
 import sys
 from urllib.parse import unquote, urlsplit
 
-REQUIRED_ENTRIES: tuple[tuple[str, str], ...] = (
+COMMON_REQUIRED_ENTRIES: tuple[tuple[str, str], ...] = (
     ("AGENTS.md", "file"),
     ("README.md", "file"),
     ("PROJECT_WORKFLOW.md", "file"),
     ("project_context/AGENT_RULES.md", "file"),
     ("project_context/ARCHITECTURE.md", "file"),
     ("project_context/architecture/README.md", "file"),
-    ("project_context/architecture/archive", "dir"),
     ("project_context/adr/INDEX.md", "file"),
     ("project_context/mvp_plans/backlog_unscheduled.md", "file"),
     ("project_context/prompt_plans", "dir"),
     ("project_context/reports/INDEX.md", "file"),
     ("project_context/images/INDEX.md", "file"),
+)
+FULL_PROFILE_REQUIRED_ENTRIES: tuple[tuple[str, str], ...] = (
+    ("project_context/architecture/archive", "dir"),
     ("project_context/post_mvp_plans", "dir"),
     ("scripts/check_all.py", "file"),
+)
+REQUIRED_ENTRIES: tuple[tuple[str, str], ...] = (
+    COMMON_REQUIRED_ENTRIES + FULL_PROFILE_REQUIRED_ENTRIES
 )
 REQUIRED = [rel for rel, _ in REQUIRED_ENTRIES]
 TOP_LEVEL_GOVERNED_MARKDOWN: tuple[tuple[str, ...], ...] = (
@@ -38,6 +43,8 @@ TOP_LEVEL_GOVERNED_MARKDOWN: tuple[tuple[str, ...], ...] = (
 TASK = r"M\d{2}-W\d{2}-G\d{2}"
 PHASE = TASK + r"-P\d{2}"
 REPORT = r"M\d{2}-W\d{2}-RPT-\d{3}"
+FENCE_PATTERN = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+INLINE_CODE_RUN_PATTERN = re.compile(r"`+")
 LINK = re.compile(
     r"(?<!!)\[[^\]\n]*\]\(\s*(<[^<>\n]+>|[^)\s]+)(?:\s+(?:\"[^\"\n]*\"|'[^'\n]*'))?\s*\)"
     r"|!\[[^\]\n]*\]\(\s*(<[^<>\n]+>|[^)\s]+)(?:\s+(?:\"[^\"\n]*\"|'[^'\n]*'))?\s*\)"
@@ -66,8 +73,62 @@ class Finding:
 
 
 def without_fences(text: str) -> str:
-    """Remove fenced code blocks; inline and indented code are outside the subset."""
-    return re.sub(r"(?ms)^\s*(```+|~~~+)[^\n]*\n.*?^\s*\1[^\n]*$", "", text)
+    """Replace fenced code blocks with blank lines while preserving line numbering."""
+    active_fence: tuple[str, int] | None = None
+    output: list[str] = []
+    for line in text.splitlines():
+        fence_match = FENCE_PATTERN.match(line)
+        if active_fence is not None:
+            output.append("")
+            if fence_match:
+                marker, trailing = fence_match.groups()
+                if (
+                    marker[0] == active_fence[0]
+                    and len(marker) >= active_fence[1]
+                    and not trailing.strip(" \t")
+                ):
+                    active_fence = None
+            continue
+        if fence_match:
+            marker, info = fence_match.groups()
+            if marker[0] != "`" or "`" not in info:
+                active_fence = (marker[0], len(marker))
+                output.append("")
+                continue
+        output.append(line)
+    return "\n".join(output)
+
+
+def _without_inline_code_line(line: str) -> str:
+    """Blank well-formed single-line backtick code spans."""
+    runs = list(INLINE_CODE_RUN_PATTERN.finditer(line))
+    if not runs:
+        return line
+
+    next_same_length: list[int | None] = [None] * len(runs)
+    latest_by_length: dict[int, int] = {}
+    for index in range(len(runs) - 1, -1, -1):
+        run_length = len(runs[index].group())
+        next_same_length[index] = latest_by_length.get(run_length)
+        latest_by_length[run_length] = index
+
+    visible = list(line)
+    index = 0
+    while index < len(runs):
+        closing_index = next_same_length[index]
+        if closing_index is None:
+            index += 1
+            continue
+        start = runs[index].start()
+        end = runs[closing_index].end()
+        visible[start:end] = [" "] * (end - start)
+        index = closing_index + 1
+    return "".join(visible)
+
+
+def without_inline_code(text: str) -> str:
+    """Blank well-formed single-line inline code spans across lines."""
+    return "\n".join(_without_inline_code_line(line) for line in text.splitlines())
 
 
 def _unwrap_link_destination(url: str) -> str:
@@ -77,7 +138,7 @@ def _unwrap_link_destination(url: str) -> str:
 
 
 def inline_links(text: str):
-    for match in LINK.finditer(without_fences(text)):
+    for match in LINK.finditer(without_inline_code(without_fences(text))):
         yield _unwrap_link_destination(match.group(1) or match.group(2))
 
 
@@ -134,16 +195,16 @@ def normalized_header(cell: str) -> str:
 
 HEADER_ALIASES = {
     "Görev": {"görev", "task", "taskid", "görevkimliği"},
-    "Başlık": {"başlık", "title", "tasktitle"},
+    "Başlık": {"başlık", "title", "tasktitle", "amaç ve kapsam", "amac ve kapsam"},
     "Kapsam ve kabul ölçütü": {"kapsamvekabulölçütü", "kapsamvekabulolcutu", "scopeandacceptance", "scopeandacceptancecriteria", "acceptancecriteria"},
-    "Genel durum": {"geneldurum", "status", "overallstatus"},
-    "Kullanıcı kabulü": {"kullanıcıkabulü", "kullanıcıkabulu", "useracceptance"},
+    "Genel durum": {"geneldurum", "status", "overallstatus", "durum"},
+    "Kullanıcı kabulü": {"kullanıcıkabulü", "kullanıcıkabulu", "useracceptance", "kabul kaydı (kişi/tarih/kanıt)", "kabul kaydi (kisi/tarih/kanit)"},
     "Sıra": {"sıra", "sira", "order", "sequence"},
-    "Faz": {"faz", "phase", "phaseid"},
-    "Bağımlılıklar": {"bağımlılıklar", "bagimliliklar", "dependencies", "depends"},
+    "Faz": {"faz", "phase", "phaseid", "faz kimliği", "faz kimligi"},
+    "Bağımlılıklar": {"bağımlılıklar", "bagimliliklar", "dependencies", "depends", "bağımlılık/başlangıç sha", "bagimlilik/baslangic sha"},
     "Ölçüt": {"ölçüt", "olcut", "criterion", "criteria"},
     "Durum": {"durum", "status", "state"},
-    "Rapor/kanıt": {"rapor/kanıt", "rapor/kanit", "report/evidence", "evidence", "report"},
+    "Rapor/kanıt": {"rapor/kanıt", "rapor/kanit", "report/evidence", "evidence", "report", "kabul kanıtı", "kabul kaniti"},
     "Sürüm": {"sürüm", "surum", "version"},
     "Mimari belgesi": {"mimaribelgesi", "architecture", "architecturedocument"},
     "ADR": {"adr", "decision"},
@@ -157,6 +218,7 @@ SCHEMAS = {
     "adr": ["ADR", "Başlık", "Durum", "Belge"],
     "task": ["Görev", "Başlık", "Kapsam ve kabul ölçütü", "Genel durum", "Kullanıcı kabulü"],
     "phase": ["Sıra", "Faz", "Başlık", "Bağımlılıklar", "Ölçüt", "Durum", "Rapor/kanıt"],
+    "phase_light": ["Faz", "Başlık", "Bağımlılıklar", "Durum", "Rapor/kanıt"],
 }
 
 
@@ -164,27 +226,38 @@ def _aliases(canonical: str) -> set[str]:
     return {normalized_header(canonical), *(normalized_header(x) for x in HEADER_ALIASES[canonical])}
 
 
-def _find_table(path: str, text: str, schema: list[str], add, strict: bool = False) -> list[tuple[int, dict[str, str]]] | None:
-    for line, cells, body, malformed in pipe_tables(text):
-        normalized = [normalized_header(cell) for cell in cells]
-        mapping: dict[str, int] = {}
-        for canonical in schema:
-            matches = [i for i, value in enumerate(normalized) if value in _aliases(canonical)]
-            if len(matches) == 1:
-                mapping[canonical] = matches[0]
-        if len(mapping) != len(schema) or len(set(mapping.values())) != len(schema):
-            continue
-        expected = [normalized_header(c) for c in schema]
-        if normalized != expected:
-            add("WARNING", "TABLE_LAYOUT", path, "recognizable table uses alternate headings or column order; parsed by column name", line)
-        for row_line, count in malformed:
-            add("WARNING", "TABLE_ROW_UNPARSEABLE", path, f"table row has {count} cells; expected {len(schema)}", row_line)
-            if strict:
-                add("FAIL", "STRICT_TABLE_ROW", path, "integration validation cannot verify this malformed table row", row_line)
-        rows: list[tuple[int, dict[str, str]]] = []
-        for row_line, row in body:
-            rows.append((row_line, {name: row[index] for name, index in mapping.items()}))
-        return rows
+def _find_table(
+    path: str,
+    text: str,
+    schema: list[str],
+    add,
+    strict: bool = False,
+    fallback_schemas: tuple[list[str], ...] = (),
+) -> list[tuple[int, dict[str, str]]] | None:
+    candidates = (schema, *fallback_schemas)
+    for schema_index, active_schema in enumerate(candidates):
+        for line, cells, body, malformed in pipe_tables(text):
+            normalized = [normalized_header(cell) for cell in cells]
+            mapping: dict[str, int] = {}
+            for canonical in active_schema:
+                matches = [i for i, value in enumerate(normalized) if value in _aliases(canonical)]
+                if len(matches) == 1:
+                    mapping[canonical] = matches[0]
+            if len(mapping) != len(active_schema) or len(set(mapping.values())) != len(active_schema):
+                continue
+            expected = [normalized_header(c) for c in active_schema]
+            if schema_index == 0 and normalized != expected:
+                add("WARNING", "TABLE_LAYOUT", path, "recognizable table uses alternate headings or column order; parsed by column name", line)
+            elif schema_index > 0:
+                add("WARNING", "TABLE_LAYOUT", path, "recognizable table uses alternate profile column layout; parsed by column name", line)
+            for row_line, count in malformed:
+                add("WARNING", "TABLE_ROW_UNPARSEABLE", path, f"table row has {count} cells; expected {len(active_schema)}", row_line)
+                if strict:
+                    add("FAIL", "STRICT_TABLE_ROW", path, "integration validation cannot verify this malformed table row", row_line)
+            rows: list[tuple[int, dict[str, str]]] = []
+            for row_line, row in body:
+                rows.append((row_line, {name: row[index] for name, index in mapping.items()}))
+            return rows
     add("WARNING", "TABLE_UNPARSEABLE", path, "required table was not reliably recognized; checks depending on it were not performed")
     if strict:
         add("FAIL", "STRICT_TABLE_UNPARSEABLE", path, "integration validation cannot verify records in this required table")
@@ -510,6 +583,50 @@ def _read_regular_file_from_root(
         ) from exc
 
 
+def _is_light_profile(data: dict[tuple[str, ...], str]) -> bool:
+    """Identify Tornex Light from its governed rule/entry headings without a new metadata schema."""
+    for parts in (
+        ("project_context", "AGENT_RULES.md"),
+        ("PROJECT_WORKFLOW.md",),
+        ("AGENTS.md",),
+    ):
+        text = data.get(parts, "")
+        for line in text.splitlines():
+            stripped = line.strip()
+            if not stripped:
+                continue
+            if re.match(r"^#\s+Tornex\s+Light\b", stripped, re.I):
+                return True
+            break
+    return False
+
+
+def _has_dependency_cycle(graph: dict[str, list[str]]) -> bool:
+    """Iteratively detect directed cycles without relying on Python recursion depth."""
+    state: dict[str, int] = {}
+    for start in graph:
+        if state.get(start, 0) != 0:
+            continue
+        stack: list[tuple[str, int]] = [(start, 0)]
+        state[start] = 1
+        while stack:
+            node, next_idx = stack[-1]
+            children = graph.get(node, ())
+            if next_idx < len(children):
+                stack[-1] = (node, next_idx + 1)
+                child = children[next_idx]
+                child_state = state.get(child, 0)
+                if child_state == 1:
+                    return True
+                if child_state == 0:
+                    state[child] = 1
+                    stack.append((child, 0))
+            else:
+                state[node] = 2
+                stack.pop()
+    return False
+
+
 def check(root: Path | str, require_active: bool = False, strict: bool = False) -> list[Finding]:
     directory_flags, file_flags = _safe_open_support()
     root_fd = _open_root(root, directory_flags)
@@ -520,17 +637,23 @@ def check(root: Path | str, require_active: bool = False, strict: bool = False) 
 
     try:
         # Preflight required entries and governed tree before reading any file content.
-        for req_rel, expected_kind in REQUIRED_ENTRIES:
+        preflight_kinds: dict[str, str | None] = {}
+        for req_rel, _ in REQUIRED_ENTRIES:
             req_parts = tuple(req_rel.split("/"))
-            actual_kind = _inspect_entry_from_root(root_fd, req_parts, directory_flags)
-            if actual_kind != expected_kind:
-                add("FAIL", "REQUIRED_PATH", req_rel, "required entry path is missing")
+            preflight_kinds[req_rel] = _inspect_entry_from_root(root_fd, req_parts, directory_flags)
 
         files = _walk_governed_markdown(root_fd, directory_flags)
         data = {
             parts: _read_regular_file_from_root(root_fd, parts, directory_flags, file_flags)
             for parts in files
         }
+        required_for_profile = (
+            COMMON_REQUIRED_ENTRIES if _is_light_profile(data) else REQUIRED_ENTRIES
+        )
+        for req_rel, expected_kind in required_for_profile:
+            if preflight_kinds.get(req_rel) != expected_kind:
+                add("FAIL", "REQUIRED_PATH", req_rel, "required entry path is missing")
+
         entry_kind_cache: dict[tuple[str, ...], str | None] = {}
         anchor_text_cache: dict[tuple[str, ...], str] = {}
 
@@ -546,13 +669,14 @@ def check(root: Path | str, require_active: bool = False, strict: bool = False) 
 
         for path_parts, source in data.items():
             clean = without_fences(source)
+            visible_clean = without_inline_code(clean)
             location = rel(path_parts)
-            for line, content in enumerate(clean.splitlines(), 1):
+            for line, content in enumerate(visible_clean.splitlines(), 1):
                 if re.search(r"^\s*\[[^\]]+\]:\s*\S|(?<!!)\[[^\]]+\]\[[^\]]*\]|<a\s+[^>]*href=", content, re.I):
                     add("WARNING", "MARKDOWN_UNSUPPORTED", location, "reference-style or HTML links are outside the supported parser subset", line)
                     if strict:
                         add("FAIL", "STRICT_MARKDOWN_UNSUPPORTED", location, "integration validation cannot verify this link syntax", line)
-            for link_match in LINK.finditer(clean):
+            for link_match in LINK.finditer(visible_clean):
                 url = _unwrap_link_destination(link_match.group(1) or link_match.group(2))
                 target = _parse_local_target(path_parts, url)
                 if target is None:
@@ -597,6 +721,7 @@ def check(root: Path | str, require_active: bool = False, strict: bool = False) 
         fixes: list[tuple[str, str, str, int]] = []
         report_ids: dict[str, str] = {}
         adrs: dict[str, str] = {}
+        adr_docs: dict[str, tuple[str, ...]] = {}
         versions: dict[str, str] = {}
         active: list[str] = []
 
@@ -622,6 +747,8 @@ def check(root: Path | str, require_active: bool = False, strict: bool = False) 
                     target = _parse_local_target(adr_parts, links[0])
                     if not target or target.escaped or not target.parts or not target.parts[-1].startswith(aid + "-"):
                         add("FAIL", "ADR_LINK", adr_path, f"ADR document name does not match {aid}", line)
+                    else:
+                        adr_docs[aid] = target.parts
 
         if arch_rows is not None:
             for line, cells in arch_rows:
@@ -648,14 +775,28 @@ def check(root: Path | str, require_active: bool = False, strict: bool = False) 
                 decision_id = re.search(r"ADR-\d{3}", cells["ADR"])
                 if len(decision_links) != 1 or not decision_id or decision_id.group() not in adrs:
                     add("FAIL", "ARCH_ADR", registry_path, f"architecture {version} has no registered ADR", line)
-                elif status == "ACTIVE" and adrs[decision_id.group()] != "ACCEPTED":
-                    add("FAIL", "ACTIVE_ADR", registry_path, f"ACTIVE architecture {version} requires an ACCEPTED ADR", line)
+                else:
+                    aid = decision_id.group()
+                    decision_target = _parse_local_target(registry_parts, decision_links[0])
+                    expected_adr_doc = adr_docs.get(aid)
+                    if (
+                        not decision_target
+                        or decision_target.escaped
+                        or not decision_target.parts
+                        or (expected_adr_doc is not None and decision_target.parts != expected_adr_doc)
+                    ):
+                        add("FAIL", "ARCH_ADR", registry_path, f"architecture {version} ADR link does not match registered document for {aid}", line)
+                    elif status == "ACTIVE" and adrs[aid] != "ACCEPTED":
+                        add("FAIL", "ACTIVE_ADR", registry_path, f"ACTIVE architecture {version} requires an ACCEPTED ADR", line)
 
         for path_parts, source in data.items():
             relative = rel(path_parts)
-            parent_name = path_parts[-2] if len(path_parts) >= 2 else ""
             file_name = path_parts[-1]
-            if parent_name == "mvp_plans" and re.fullmatch(r"m\d{2}_w\d{2}_mvp_plan\.md", file_name):
+            if (
+                len(path_parts) == 3
+                and path_parts[:2] == ("project_context", "mvp_plans")
+                and re.fullmatch(r"m\d{2}_w\d{2}_mvp_plan\.md", file_name)
+            ):
                 table = _find_table(relative, source, SCHEMAS["task"], add, strict)
                 if table is not None:
                     for line, cells in table:
@@ -663,17 +804,30 @@ def check(root: Path | str, require_active: bool = False, strict: bool = False) 
                         if not re.fullmatch(TASK, task) or task in task_records:
                             add("FAIL", "TASK_ID", relative, f"invalid or duplicate persistent task identifier {task!r}", line)
                         task_records[task] = relative
-            if parent_name == "prompt_plans" and re.fullmatch(r"m\d{2}_w\d{2}_prompt_plan\.md", file_name):
-                table = _find_table(relative, source, SCHEMAS["phase"], add, strict)
+            if (
+                len(path_parts) == 3
+                and path_parts[:2] == ("project_context", "prompt_plans")
+                and re.fullmatch(r"m\d{2}_w\d{2}_prompt_plan\.md", file_name)
+            ):
+                table = _find_table(
+                    relative,
+                    source,
+                    SCHEMAS["phase"],
+                    add,
+                    strict,
+                    fallback_schemas=(SCHEMAS["phase_light"],),
+                )
                 if table is not None:
                     orders: set[str] = set()
                     for line, cells in table:
-                        order, phase = cells["Sıra"].strip(), cells["Faz"].strip().strip("`")
+                        phase = cells["Faz"].strip().strip("`")
                         status = cells["Durum"].strip().strip("`")
                         base = status.split(" ", 1)[0]
-                        if not order or order in orders:
-                            add("FAIL", "PHASE_ORDER", relative, f"empty or duplicate phase order {order!r}", line)
-                        orders.add(order)
+                        if "Sıra" in cells:
+                            order = cells["Sıra"].strip()
+                            if not order or order in orders:
+                                add("FAIL", "PHASE_ORDER", relative, f"empty or duplicate phase order {order!r}", line)
+                            orders.add(order)
                         if not re.fullmatch(PHASE, phase) or phase in phase_records:
                             add("FAIL", "PHASE_ID", relative, f"invalid or duplicate persistent phase identifier {phase!r}", line)
                         phase_records[phase] = base
@@ -698,8 +852,13 @@ def check(root: Path | str, require_active: bool = False, strict: bool = False) 
                             fixes.extend((relative, phase, target, line) for target in refs)
                         raw_dependencies = cells["Bağımlılıklar"]
                         dependencies.extend((relative, phase, dependency, bool(TEMPORARY.search(raw_dependencies)), line) for dependency in re.findall(PHASE, raw_dependencies))
-            if parent_name == "reports" and re.match(REPORT, file_name):
-                report_id = re.match(REPORT, file_name).group()
+            report_match = (
+                re.match(rf"({REPORT})(?!\d)", file_name)
+                if len(path_parts) >= 3 and path_parts[:2] == ("project_context", "reports")
+                else None
+            )
+            if report_match:
+                report_id = report_match.group(1)
                 if report_id in report_ids:
                     add("FAIL", "REPORT_ID", relative, f"duplicate persistent report identifier {report_id}")
                 report_ids[report_id] = relative
@@ -723,21 +882,7 @@ def check(root: Path | str, require_active: bool = False, strict: bool = False) 
             else:
                 graph[phase].append(dependency)
 
-        visiting: set[str] = set()
-        visited: set[str] = set()
-
-        def visit(phase: str) -> bool:
-            if phase in visiting:
-                return True
-            if phase in visited:
-                return False
-            visiting.add(phase)
-            cycle = any(visit(child) for child in graph.get(phase, []))
-            visiting.remove(phase)
-            visited.add(phase)
-            return cycle
-
-        if any(visit(phase) for phase in graph):
+        if _has_dependency_cycle(graph):
             add("FAIL", "DEPENDENCY_CYCLE", "project_context/prompt_plans", "verified phase dependency cycle detected")
 
         for path, phase, corrected_by, line in fixes:

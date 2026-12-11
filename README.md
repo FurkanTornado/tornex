@@ -21,7 +21,7 @@ Tornex provides a documented working method and reusable project profile. It is 
 | [Tornex Medium](tornex-medium/) | MVPs and standard software projects where a lighter process is useful | Work package phases, L1/L2/L3 reports, change focused architecture reviews |
 | [Tornex Light](tornex-light/) | Small, focused tasks and low-overhead project setup | Compact plans, targeted context loading, short evidence reports |
 
-All profiles retain user-given authority, persistent IDs, architecture and ADR gates, evidence, independent review, phase based Git, and separate user acceptance. Heavy and Medium include an optional Python checker; Light is scripts-free and does not require Python or another runtime. Light's independent review and product acceptance are pending. The B016 checker restriction remains in effect.
+All profiles retain user-given authority, persistent IDs, architecture and ADR gates, evidence, independent review, phase based Git, and separate user acceptance. Heavy, Medium, and Light include the same optional Python checker; Light also keeps its minimal link checker. Light's Markdown/Git workflow remains fully usable without Python or scripts. The current Light checker changes still require separate task acceptance.
 
 ## Versioning
 
@@ -34,6 +34,8 @@ Each profile is independently installable from this repository. Light does not r
 ```text
 tornex/
 ├── .github/workflows/framework-check.yml
+├── scripts/
+│   └── check_profiles.py
 ├── tornex-heavy/
 │   ├── AGENTS.md
 │   ├── PROJECT_WORKFLOW.md
@@ -47,7 +49,8 @@ tornex/
 └── tornex-light/
     ├── AGENTS.md
     ├── PROJECT_WORKFLOW.md
-    └── project_context/
+    ├── project_context/
+    └── scripts/                  # Optional checkers and fixture tests
 ```
 
 Each profile is self contained. Copy its contents into a new project repository, then adapt its project README, plans, architecture and actual checks to that project. Preserve its `AGENTS.md` entry point and centralized `project_context/AGENT_RULES.md` ownership model. Do not copy an empty plan as a real assignment, decision or approval.
@@ -55,8 +58,6 @@ Each profile is self contained. Copy its contents into a new project repository,
 ## Mechanical document checks
 
 Each profile includes an optional standard library Python checker and checker-backed regression tests. The commands below are references; the checker is not required for Markdown/Git use.
-
-> **Temporary B016 security restriction:** the current checker may read Markdown through a symlink that resolves outside the profile root. Until B016 is fixed and independently reviewed, do not run `scripts/check_all.py` or its regression suite on untrusted project data or in a workspace with unverified symlinks. Run the regression suite only from trusted, symlink-free Tornex monorepo sources; it copies profile inputs into disposable fixtures. Use direct file and Git checks meanwhile. The profile works without Python or the checker.
 
 ```bash
 python3 scripts/check_all.py
@@ -75,7 +76,7 @@ The checker is read only. It does not edit documents, update task or phase statu
 
 ## GitHub Actions
 
-While B016 is open, root CI omits checker runs and executes fixture-backed regression tests only on trusted pushes and same-repository PRs after rejecting symlinked profile trees; fork PRs skip those tests. The shared-validator job only compares file copies. Standalone profile workflows are temporarily removed because their tests would copy and checker-scan user project Markdown. Restore root and standalone checker CI only after the authorized B016 fix passes independent review. Workflows do not commit, push or merge.
+The root workflow rejects symlinked profile trees, then runs the fixture-backed regression suite and normal and strict checker modes for Heavy, Medium, and Light on pushes and same-repository pull requests. Fork pull requests skip the profile job. A separate job checks that the three checker and test copies match. No standalone profile workflows are configured. Workflows do not commit, push or merge.
 
 Branch protection and review requirements are repository settings and are not managed by Tornex.
 

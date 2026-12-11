@@ -1,4 +1,10 @@
-"""Regression tests use disposable copies; profile starter records stay empty."""
+"""Isolated regression tests for Tornex's optional mechanical checker.
+
+Unit tests build purely synthetic empty and populated fixtures in temporary
+directories so they never depend on or mutate real projects or profile starter
+templates. Cross-profile template checks run only in the Tornex monorepo on
+symlink-free disposable copies.
+"""
 
 import errno
 import hashlib
@@ -17,7 +23,8 @@ from check_all import check
 
 SOURCE = Path(__file__).resolve().parents[1]
 ROOT = SOURCE.parent
-PROFILE_NAMES = ("tornex-heavy", "tornex-medium")
+PROFILE_NAMES = ("tornex-heavy", "tornex-medium", "tornex-light")
+CHECKER_SCRIPT = Path(__file__).resolve().parent / "check_all.py"
 
 
 def require_tornex_monorepo(root, source):
@@ -32,8 +39,9 @@ def require_tornex_monorepo(root, source):
         or any(not path.is_file() for path in required_paths)
     ):
         raise RuntimeError(
-            "B016 temporary safety gate: test suite requires the Tornex monorepo "
-            "with Heavy and Medium profiles before fixture copy or checker execution"
+            "B016 fixture source gate: cross-profile copy tests require the Tornex "
+            "monorepo with Heavy, Medium, and Light profiles before fixture copy "
+            "or checker execution"
         )
 
 
@@ -79,16 +87,343 @@ def require_symlink_free(root):
                 )
 
 
+def copy_profile_fixture(root, profile_source, destination):
+    """Safely copy one real monorepo profile into a disposable directory."""
+    require_tornex_monorepo(root, profile_source)
+    require_symlink_free(Path(root) / "scripts")
+    for profile_name in PROFILE_NAMES:
+        require_symlink_free(Path(root) / profile_name)
+    shutil.copytree(
+        profile_source,
+        destination,
+        ignore=shutil.ignore_patterns("__pycache__", ".git", ".DS_Store"),
+    )
+    return destination
+
+
+def _write_text(root: Path, rel: str, content: str) -> Path:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    return path
+
+
+def _tree_digest(root: Path) -> str:
+    digest = hashlib.sha256()
+    for path in sorted(root.rglob("*")):
+        if any(part in {"__pycache__", ".git", ".DS_Store"} for part in path.relative_to(root).parts):
+            continue
+        if path.is_file():
+            digest.update(path.relative_to(root).as_posix().encode("utf-8"))
+            digest.update(b"\x00")
+            digest.update(path.read_bytes())
+            digest.update(b"\x00")
+    return digest.hexdigest()
+
+
+def build_empty_profile_fixture(
+    target_root: Path, profile_kind: str = "medium", include_scripts: bool = True
+) -> Path:
+    """Create an isolated, synthetic empty Tornex profile without reading SOURCE."""
+    label = {"heavy": "Heavy", "medium": "Medium", "light": "Light"}[profile_kind]
+    target_root.mkdir(parents=True, exist_ok=True)
+    _write_text(
+        target_root,
+        "AGENTS.md",
+        f"# Tornex {label} — Ajan girişi\n\n"
+        "Kurallar [project_context/AGENT_RULES.md](project_context/AGENT_RULES.md), "
+        "ürün özeti [README.md](README.md) ve akış [PROJECT_WORKFLOW.md](PROJECT_WORKFLOW.md) içindedir.\n",
+    )
+    _write_text(
+        target_root,
+        "README.md",
+        f"# Tornex {label}\n\nSynthetic isolated {label} fixture.\n",
+    )
+    _write_text(
+        target_root,
+        "PROJECT_WORKFLOW.md",
+        f"# Tornex {label} — Çalışma rehberi\n\n"
+        "Kurallar [project_context/AGENT_RULES.md](project_context/AGENT_RULES.md) içindedir.\n",
+    )
+    _write_text(
+        target_root,
+        "project_context/AGENT_RULES.md",
+        f"# Tornex {label} — Merkezi ajan kuralları\n\n"
+        "- [README.md](../README.md)\n"
+        "- [PROJECT_WORKFLOW.md](../PROJECT_WORKFLOW.md)\n"
+        "- [ARCHITECTURE.md](ARCHITECTURE.md)\n"
+        "- [ADR indeksi](adr/INDEX.md)\n"
+        "- [Rapor indeksi](reports/INDEX.md)\n"
+        "- [Görsel indeksi](images/INDEX.md)\n",
+    )
+    _write_text(
+        target_root,
+        "project_context/ARCHITECTURE.md",
+        "# Mimari sürüm kataloğu\n\n"
+        "| Sürüm | Durum | Mimari belgesi | ADR |\n"
+        "|---|---|---|---|\n",
+    )
+    _write_text(
+        target_root,
+        "project_context/architecture/README.md",
+        "# Mimari belgeleri\n\nSynthetic starter guide.\n",
+    )
+    _write_text(
+        target_root,
+        "project_context/adr/INDEX.md",
+        "# ADR indeksi\n\n"
+        "| ADR | Başlık | Durum | Belge |\n"
+        "|---|---|---|---|\n",
+    )
+    _write_text(
+        target_root,
+        "project_context/mvp_plans/backlog_unscheduled.md",
+        "# Atanmamış işler\n\n"
+        "| Öneri | Gerekçe | Bağımlılık | Durum |\n"
+        "|---|---|---|---|\n",
+    )
+    _write_text(
+        target_root,
+        "project_context/reports/INDEX.md",
+        "# Teknik rapor indeksi\n\n"
+        "| Rapor | Belge | Bileşen ve kanıt kapsamı |\n"
+        "|---|---|---|\n",
+    )
+    _write_text(
+        target_root,
+        "project_context/images/INDEX.md",
+        "# Görsel indeksi\n\n"
+        "| Sahip görev | Kullanan görev | Sürüm / dosya | Onay ve kanıt |\n"
+        "|---|---|---|---|\n",
+    )
+    if profile_kind == "light":
+        _write_text(
+            target_root,
+            "project_context/adr/ADR_TEMPLATE.md",
+            "# ADR-NNN — Taslak\n",
+        )
+        _write_text(
+            target_root,
+            "project_context/mvp_plans/mvp_plan_template.md",
+            "# MVP planı — [dönem]\n\n"
+            "| Görev kimliği | Başlık | Kapsam ve kabul ölçütü | Durum | Kabul kaydı (kişi/tarih/kanıt) |\n"
+            "|---|---|---|---|---|\n",
+        )
+        _write_text(
+            target_root,
+            "project_context/prompt_plans/prompt_plan_template.md",
+            "# Faz planı — [görev kimliği]\n\n"
+            "| Faz kimliği | Amaç ve kapsam | Bağımlılık/başlangıç SHA | Kabul kanıtı | Durum |\n"
+            "|---|---|---|---|---|\n",
+        )
+        _write_text(
+            target_root,
+            "project_context/reports/TEMPLATE.md",
+            "# [RPT-NNN] — [başlık]\n",
+        )
+    else:
+        _write_text(
+            target_root,
+            "project_context/architecture/archive/.gitkeep",
+            "",
+        )
+        _write_text(
+            target_root,
+            "project_context/post_mvp_plans/README.md",
+            "# MVP sonrası\n\nSynthetic deferred scope.\n",
+        )
+        _write_text(
+            target_root,
+            "project_context/mvp_plans/m01_w01_mvp_plan.md",
+            "# MVP planı — M01-W01\n\n"
+            "| Görev | Başlık | Kapsam ve kabul ölçütü | Genel durum | Kullanıcı kabulü |\n"
+            "|---|---|---|---|---|\n",
+        )
+        _write_text(
+            target_root,
+            "project_context/prompt_plans/m01_w01_prompt_plan.md",
+            "# Prompt Plan — M01-W01\n\n"
+            "| Sıra | Faz | Başlık | Bağımlılıklar | Ölçüt | Durum | Rapor/kanıt |\n"
+            "|---|---|---|---|---|---|---|\n",
+        )
+
+    if include_scripts:
+        scripts_dir = target_root / "scripts"
+        scripts_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(CHECKER_SCRIPT, scripts_dir / "check_all.py")
+        _write_text(
+            target_root,
+            "scripts/README.md",
+            "# Mekanik doğrulama\n\nSynthetic checker guide.\n",
+        )
+    return target_root
+
+
+def build_populated_profile_fixture(
+    target_root: Path,
+    profile_kind: str = "medium",
+    include_scripts: bool = True,
+    use_light_tables: bool = False,
+) -> Path:
+    """Create an isolated, synthetic populated Tornex profile that passes all modes."""
+    build_empty_profile_fixture(
+        target_root, profile_kind=profile_kind, include_scripts=include_scripts
+    )
+    _write_text(
+        target_root,
+        "project_context/architecture/archive/architecture_v1.0.md",
+        "# Architecture v1.0 (Archived)\n",
+    )
+    _write_text(
+        target_root,
+        "project_context/architecture/architecture_v2.0.md",
+        "# Architecture v2.0 (Active)\n",
+    )
+    _write_text(
+        target_root,
+        "project_context/adr/ADR-001-initial.md",
+        "# ADR-001 — Initial baseline\n\nHistorical baseline for v1.0.\n",
+    )
+    _write_text(
+        target_root,
+        "project_context/adr/ADR-002-current.md",
+        "# ADR-002 — Current architecture\n\nSupersedes v1.0 and activates v2.0.\n",
+    )
+    _write_text(
+        target_root,
+        "project_context/ARCHITECTURE.md",
+        "# Mimari sürüm kataloğu\n\n"
+        "| Sürüm | Durum | Mimari belgesi | ADR |\n"
+        "|---|---|---|---|\n"
+        "| v1.0 | ARCHIVED | [v1.0](architecture/archive/architecture_v1.0.md) | [ADR-001](adr/ADR-001-initial.md) |\n"
+        "| v2.0 | ACTIVE | [v2.0](architecture/architecture_v2.0.md) | [ADR-002](adr/ADR-002-current.md) |\n",
+    )
+    _write_text(
+        target_root,
+        "project_context/adr/INDEX.md",
+        "# ADR indeksi\n\n"
+        "| ADR | Başlık | Durum | Belge |\n"
+        "|---|---|---|---|\n"
+        "| ADR-001 | Initial | SUPERSEDED | [ADR-001](ADR-001-initial.md) |\n"
+        "| ADR-002 | Current | ACCEPTED | [ADR-002](ADR-002-current.md) |\n",
+    )
+    _write_text(
+        target_root,
+        "project_context/reports/M01-W01-RPT-001-initial.md",
+        "# M01-W01-RPT-001 — Initial work\n\n"
+        '<a id="m01-w01-rpt-001-s01"></a>\n'
+        "## S01 — First slice\n\nVerified.\n\n"
+        '<a id="m01-w01-rpt-001-s02"></a>\n'
+        "## S02 — Follow-up fix\n\nVerified.\n",
+    )
+    _write_text(
+        target_root,
+        "project_context/reports/INDEX.md",
+        "# Teknik rapor indeksi\n\n"
+        "| Rapor | Belge | Bileşen ve kanıt kapsamı |\n"
+        "|---|---|---|\n"
+        "| M01-W01-RPT-001 / S01 | [Initial](M01-W01-RPT-001-initial.md#m01-w01-rpt-001-s01) | Synthetic baseline |\n"
+        "| M01-W01-RPT-001 / S02 | [Follow-up](M01-W01-RPT-001-initial.md#m01-w01-rpt-001-s02) | Synthetic fix |\n",
+    )
+    if use_light_tables:
+        _write_text(
+            target_root,
+            "project_context/mvp_plans/m01_w01_mvp_plan.md",
+            "# MVP planı — M01-W01\n\n"
+            "| Görev kimliği | Başlık | Kapsam ve kabul ölçütü | Durum | Kabul kaydı (kişi/tarih/kanıt) |\n"
+            "|---|---|---|---|---|\n"
+            "| M01-W01-G01 | Core | Scope | COMPLETED | User / 2026-12-11 |\n"
+            "| M01-W01-G02 | Next | Scope | PLANNED | Pending |\n",
+        )
+        _write_text(
+            target_root,
+            "project_context/prompt_plans/m01_w01_prompt_plan.md",
+            "# Faz planı — M01-W01\n\n"
+            "| Faz kimliği | Amaç ve kapsam | Bağımlılık/başlangıç SHA | Kabul kanıtı | Durum |\n"
+            "|---|---|---|---|---|\n"
+            "| M01-W01-G01-P01 | Initial | — | [S01](../reports/M01-W01-RPT-001-initial.md#m01-w01-rpt-001-s01) | COMPLETED |\n"
+            "| M01-W01-G01-P02 | Review finding | M01-W01-G01-P01 | [S01](../reports/M01-W01-RPT-001-initial.md#m01-w01-rpt-001-s01) | FIX_REQUIRED (tarihsel) — düzeltme M01-W01-G01-P03 ile COMPLETED |\n"
+            "| M01-W01-G01-P03 | Fix | M01-W01-G01-P02 | [S02](../reports/M01-W01-RPT-001-initial.md#m01-w01-rpt-001-s02) | COMPLETED |\n"
+            "| M01-W01-G02-P01 | Follow-up | M01-W01-G01-P03 | — | PLANNED |\n",
+        )
+    else:
+        _write_text(
+            target_root,
+            "project_context/mvp_plans/m01_w01_mvp_plan.md",
+            "# MVP planı — M01-W01\n\n"
+            "| Görev | Başlık | Kapsam ve kabul ölçütü | Genel durum | Kullanıcı kabulü |\n"
+            "|---|---|---|---|---|\n"
+            "| M01-W01-G01 | Core | Scope | COMPLETED | User / 2026-12-11 |\n"
+            "| M01-W01-G02 | Next | Scope | PLANNED | Pending |\n",
+        )
+        _write_text(
+            target_root,
+            "project_context/prompt_plans/m01_w01_prompt_plan.md",
+            "# Prompt Plan — M01-W01\n\n"
+            "| Sıra | Faz | Başlık | Bağımlılıklar | Ölçüt | Durum | Rapor/kanıt |\n"
+            "|---|---|---|---|---|---|---|\n"
+            "| 1 | M01-W01-G01-P01 | Initial | — | Done | COMPLETED | [S01](../reports/M01-W01-RPT-001-initial.md#m01-w01-rpt-001-s01) |\n"
+            "| 2 | M01-W01-G01-P02 | Review finding | M01-W01-G01-P01 | Checked | FIX_REQUIRED (tarihsel) — düzeltme M01-W01-G01-P03 ile COMPLETED | [S01](../reports/M01-W01-RPT-001-initial.md#m01-w01-rpt-001-s01) |\n"
+            "| 3 | M01-W01-G01-P03 | Fix | M01-W01-G01-P02 | Verified | COMPLETED | [S02](../reports/M01-W01-RPT-001-initial.md#m01-w01-rpt-001-s02) |\n"
+            "| 4 | M01-W01-G02-P01 | Follow-up | M01-W01-G01-P03 | Planned | PLANNED | — |\n",
+        )
+    return target_root
+
+
+def populate_deep_dag(root: Path, node_count: int, cycle_target_index: int | None = None):
+    """Populate a disposable fixture with a valid N-node DAG or a deep cycle."""
+    task_count = (node_count + 98) // 99
+    task_rows = []
+    for idx in range(task_count):
+        week = 1 + idx // 99
+        goal = 1 + idx % 99
+        task_rows.append(
+            f"| M01-W{week:02d}-G{goal:02d} | Graph task {idx + 1} | Scope | Open | Pending |"
+        )
+    _write_text(
+        root,
+        "project_context/mvp_plans/m01_w01_mvp_plan.md",
+        "# MVP planı — M01-W01\n\n"
+        "| Görev | Başlık | Kapsam ve kabul ölçütü | Genel durum | Kullanıcı kabulü |\n"
+        "|---|---|---|---|---|\n"
+        + "\n".join(task_rows)
+        + "\n",
+    )
+    phase_ids = []
+    for idx in range(node_count):
+        task_idx = idx // 99
+        week = 1 + task_idx // 99
+        goal = 1 + task_idx % 99
+        phase = 1 + idx % 99
+        phase_ids.append(f"M01-W{week:02d}-G{goal:02d}-P{phase:02d}")
+
+    phase_rows = []
+    for idx, pid in enumerate(phase_ids):
+        if idx + 1 < node_count:
+            dep = phase_ids[idx + 1]
+        elif cycle_target_index is not None:
+            dep = phase_ids[cycle_target_index]
+        else:
+            dep = "—"
+        phase_rows.append(f"| {idx + 1} | {pid} | Chain | {dep} | Criterion | PLANNED | — |")
+
+    _write_text(
+        root,
+        "project_context/prompt_plans/m01_w01_prompt_plan.md",
+        "# Prompt Plan — M01-W01\n\n"
+        "| Sıra | Faz | Başlık | Bağımlılıklar | Ölçüt | Durum | Rapor/kanıt |\n"
+        "|---|---|---|---|---|---|---|\n"
+        + "\n".join(phase_rows)
+        + "\n",
+    )
+
+
 class TestContextChecker(unittest.TestCase):
     def setUp(self):
-        require_tornex_monorepo(ROOT, SOURCE)
-        require_symlink_free(ROOT / "scripts")
-        for profile_name in PROFILE_NAMES:
-            require_symlink_free(ROOT / profile_name)
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name) / "profile"
-        shutil.copytree(SOURCE, self.root, ignore=shutil.ignore_patterns("__pycache__", ".git", ".DS_Store"))
+        build_empty_profile_fixture(self.root, profile_kind="medium", include_scripts=True)
 
     def edit(self, rel, transform):
         path = self.root / rel
@@ -110,9 +445,9 @@ class TestContextChecker(unittest.TestCase):
         if second:
             rows += "\n| v2.0 | ACTIVE | [v2.0](architecture/architecture_v2.0.md) | [ADR-002](adr/ADR-002-second.md) |"
         self.edit("project_context/ARCHITECTURE.md", lambda s: s.replace("|---|---|---|---|", "|---|---|---|---|\n" + rows, 1))
-        adr_rows = f"| ADR-001 | First | {status} | [ADR-001](adr/ADR-001-first.md) |"
+        adr_rows = f"| ADR-001 | First | {status} | [ADR-001](ADR-001-first.md) |"
         if second:
-            adr_rows += "\n| ADR-002 | Second | ACCEPTED | [ADR-002](adr/ADR-002-second.md) |"
+            adr_rows += "\n| ADR-002 | Second | ACCEPTED | [ADR-002](ADR-002-second.md) |"
         self.edit("project_context/adr/INDEX.md", lambda s: s.replace("|---|---|---|---|", "|---|---|---|---|\n" + adr_rows, 1))
         (self.root / "project_context/architecture/architecture_v1.0.md").write_text("# Architecture v1\n", encoding="utf-8")
         (self.root / "project_context/adr/ADR-001-first.md").write_text("# ADR-001\n", encoding="utf-8")
@@ -169,22 +504,22 @@ class TestContextChecker(unittest.TestCase):
 
     def test_unsuitable_fixture_source_stops_setup_before_copy_or_checker(self):
         module = sys.modules[__name__]
-        isolated_case = TestContextChecker("test_empty_profile_bootstrap_passes")
-        result = unittest.TestResult()
-        with (
-            mock.patch.object(
-                module,
-                "require_symlink_free",
-                side_effect=RuntimeError("B016 fixture source gate: synthetic refusal"),
-            ),
-            mock.patch.object(shutil, "copytree") as copytree,
-            mock.patch.object(module, "check") as checker,
-        ):
-            unittest.TestSuite([isolated_case]).run(result)
-        self.assertEqual(len(result.errors), 1)
-        self.assertIn("B016 fixture source gate", result.errors[0][1])
-        copytree.assert_not_called()
-        checker.assert_not_called()
+        with tempfile.TemporaryDirectory() as temp:
+            destination = Path(temp) / "dest"
+            with (
+                mock.patch.object(module, "require_tornex_monorepo"),
+                mock.patch.object(
+                    module,
+                    "require_symlink_free",
+                    side_effect=RuntimeError("B016 fixture source gate: synthetic refusal"),
+                ),
+                mock.patch.object(shutil, "copytree") as copytree,
+                mock.patch.object(module, "check") as checker,
+            ):
+                with self.assertRaisesRegex(RuntimeError, "B016 fixture source gate"):
+                    copy_profile_fixture(ROOT, SOURCE, destination)
+            copytree.assert_not_called()
+            checker.assert_not_called()
 
     def test_unavailable_safe_open_support_fails_closed(self):
         with mock.patch.object(check_all.os, "name", "nt"):
@@ -524,17 +859,34 @@ class TestContextChecker(unittest.TestCase):
         self.assertEqual(check(self.root), [])
         self.assertEqual(check(self.root, strict=True), [])
 
+    def test_inline_code_and_fence_examples_do_not_trigger_false_link_findings(self):
+        self.edit(
+            "README.md",
+            lambda s: s
+            + "\n"
+            + "`[inline](missing-inline.md)` and ``code with ` inside`` [valid](AGENTS.md)\n"
+            + "```inline``` [valid2](PROJECT_WORKFLOW.md)\n"
+            + "~~~md\n"
+            + "[fenced](missing-fenced.md)\n"
+            + "~~~ info\n"
+            + "[still-fenced](missing-still-fenced.md)\n"
+            + "~~~  \t\n",
+        )
+        self.assertEqual(check(self.root), [])
+        self.assertEqual(check(self.root, strict=True), [])
+
+        self.edit("README.md", lambda s: s + "\n[real-missing](not-present.md)\n")
+        self.assertEqual([f.code for f in check(self.root)], ["UNRESOLVED_LINK"])
+        self.assertEqual([f.code for f in check(self.root, strict=True)], ["STRICT_BROKEN_LINK"])
+
     def test_suite_refuses_non_monorepo_before_copy_or_checker(self):
         with tempfile.TemporaryDirectory() as temp:
             module = sys.modules[__name__]
-            isolated_case = TestContextChecker("test_empty_profile_bootstrap_passes")
-            result = unittest.TestResult()
-            with mock.patch.object(module, "ROOT", Path(temp)):
-                with mock.patch.object(shutil, "copytree") as copytree:
-                    with mock.patch.object(module, "check") as checker:
-                        unittest.TestSuite([isolated_case]).run(result)
-            self.assertEqual(len(result.errors), 1)
-            self.assertIn("Tornex monorepo", result.errors[0][1])
+            destination = Path(temp) / "dest"
+            with mock.patch.object(shutil, "copytree") as copytree:
+                with mock.patch.object(module, "check") as checker:
+                    with self.assertRaisesRegex(RuntimeError, "Tornex monorepo"):
+                        copy_profile_fixture(Path(temp), Path(temp) / "tornex-medium", destination)
             copytree.assert_not_called()
             checker.assert_not_called()
 
@@ -557,13 +909,62 @@ class TestContextChecker(unittest.TestCase):
         self.assertIn("PHASE_ID", codes)
 
     def test_invalid_phase_status_fails(self):
-        self.add_task(); self.add_phase(status="DONE")
+        self.add_task()
+        self.add_phase(status="DONE")
         self.assertIn("PHASE_STATUS", self.codes())
 
     def test_dependency_cycle_fails(self):
         self.add_task()
         self.add_phase(deps="M01-W01-G01-P02", extra="| 2 | M01-W01-G01-P02 | Example | M01-W01-G01-P01 | Criterion | PLANNED | — |")
         self.assertIn("DEPENDENCY_CYCLE", self.codes())
+
+    def test_b020_deep_valid_dag_1100_nodes_passes_normal_and_strict(self):
+        populate_deep_dag(self.root, 1100, cycle_target_index=None)
+        self.assertEqual(check(self.root), [])
+        self.assertEqual(check(self.root, strict=True), [])
+        for extra_args in ([], ["--strict"]):
+            with self.subTest(extra_args=extra_args):
+                result = subprocess.run(
+                    [sys.executable, "-B", str(self.root / "scripts/check_all.py"), "--root", str(self.root), *extra_args],
+                    text=True,
+                    capture_output=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("SUMMARY PASS=1 WARNING=0 FAIL=0", result.stdout)
+
+    def test_b020_deeper_valid_dag_2500_nodes_and_diamond_passes(self):
+        populate_deep_dag(self.root, 2500, cycle_target_index=None)
+        self.assertEqual(check(self.root), [])
+        self.assertEqual(check(self.root, strict=True), [])
+
+        diamond = {
+            "A": ["B", "C"],
+            "B": ["D", "D"],
+            "C": ["D"],
+            "D": [],
+        }
+        self.assertFalse(check_all._has_dependency_cycle(diamond))
+
+    def test_b020_deep_cycle_and_disconnected_cycle_fail(self):
+        populate_deep_dag(self.root, 1200, cycle_target_index=0)
+        self.assertEqual([f.code for f in check(self.root)], ["DEPENDENCY_CYCLE"])
+        result = subprocess.run(
+            [sys.executable, "-B", str(self.root / "scripts/check_all.py"), "--root", str(self.root)],
+            text=True,
+            capture_output=True,
+        )
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("FAIL DEPENDENCY_CYCLE", result.stdout)
+
+        # Disconnected component cycle alongside acyclic chain.
+        disconnected = {
+            "N1": ["N2"],
+            "N2": [],
+            "C1": ["C2"],
+            "C2": ["C3"],
+            "C3": ["C1"],
+        }
+        self.assertTrue(check_all._has_dependency_cycle(disconnected))
 
     def test_multiple_active_architectures_fail(self):
         self.add_active_architecture(second=True)
@@ -573,12 +974,166 @@ class TestContextChecker(unittest.TestCase):
         self.add_active_architecture(status="PROPOSED")
         self.assertIn("ACTIVE_ADR", self.codes())
 
+    def test_b022_catalog_active_archived_and_adr_link_consistency(self):
+        populated = Path(self.tmp.name) / "b022-populated"
+        build_populated_profile_fixture(populated, profile_kind="medium")
+        self.assertEqual(check(populated), [])
+        self.assertEqual(check(populated, strict=True), [])
+        self.assertEqual(check(populated, require_active=True), [])
+        self.assertEqual(check(populated, strict=True, require_active=True), [])
+
+        # Archived-only catalog fails ACTIVE_ARCHITECTURE.
+        archived_only = Path(self.tmp.name) / "b022-archived-only"
+        build_empty_profile_fixture(archived_only, profile_kind="medium")
+        _write_text(archived_only, "project_context/architecture/archive/architecture_v1.0.md", "# v1.0\n")
+        _write_text(archived_only, "project_context/adr/ADR-001-first.md", "# ADR-001\n")
+        _write_text(
+            archived_only,
+            "project_context/adr/INDEX.md",
+            "# ADR indeksi\n\n| ADR | Başlık | Durum | Belge |\n|---|---|---|---|\n"
+            "| ADR-001 | First | SUPERSEDED | [ADR-001](ADR-001-first.md) |\n",
+        )
+        _write_text(
+            archived_only,
+            "project_context/ARCHITECTURE.md",
+            "# Mimari sürüm kataloğu\n\n| Sürüm | Durum | Mimari belgesi | ADR |\n|---|---|---|---|\n"
+            "| v1.0 | ARCHIVED | [v1.0](architecture/archive/architecture_v1.0.md) | [ADR-001](adr/ADR-001-first.md) |\n",
+        )
+        self.assertIn("ACTIVE_ARCHITECTURE", [f.code for f in check(archived_only)])
+
+        # ARCHITECTURE.md ADR link pointing to a different document than adr/INDEX.md fails ARCH_ADR.
+        mismatched_link = Path(self.tmp.name) / "b022-adr-link-mismatch"
+        build_populated_profile_fixture(mismatched_link, profile_kind="medium")
+        arch_path = mismatched_link / "project_context/ARCHITECTURE.md"
+        arch_path.write_text(
+            arch_path.read_text(encoding="utf-8").replace(
+                "[ADR-002](adr/ADR-002-current.md)",
+                "[ADR-002](adr/ADR-001-initial.md)",
+            ),
+            encoding="utf-8",
+        )
+        self.assertIn("ARCH_ADR", [f.code for f in check(mismatched_link)])
+
+    def test_b022_adr_prose_version_mentions_stay_outside_mechanical_schema(self):
+        self.add_active_architecture(status="ACCEPTED")
+        (self.root / "project_context/adr/ADR-001-first.md").write_text(
+            "# ADR-001\n\n"
+            "This prose discusses migrating from v0.9 and rejects v9.9; "
+            "the authoritative catalog registers v1.0.\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(check(self.root), [])
+        self.assertEqual(check(self.root, strict=True), [])
+        self.assertEqual(check(self.root, require_active=True), [])
+        self.assertEqual(check(self.root, strict=True, require_active=True), [])
+
+    def test_nested_reports_valid_unique_ids_and_sections_pass(self):
+        _write_text(
+            self.root,
+            "project_context/reports/M01-W01-RPT-001-top.md",
+            "# M01-W01-RPT-001\n\n## S01 — Top\n\n## S02 — Second\n",
+        )
+        _write_text(
+            self.root,
+            "project_context/reports/m01_w01/M01-W01-RPT-002-nested.md",
+            "# M01-W01-RPT-002\n\n## S01 — Nested\n\n```md\n## S01 — Example inside fence\n```\n",
+        )
+        _write_text(
+            self.root,
+            "project_context/reports/archive/deep/M01-W01-RPT-003-deep.md",
+            "# M01-W01-RPT-003\n\n## S01 — Deep\n",
+        )
+        self.assertEqual(check(self.root), [])
+        self.assertEqual(check(self.root, strict=True), [])
+
+    def test_nested_reports_duplicate_id_across_direct_and_subdir_fails(self):
+        _write_text(
+            self.root,
+            "project_context/reports/M01-W01-RPT-001-top.md",
+            "# M01-W01-RPT-001\n\n## S01 — Top\n",
+        )
+        _write_text(
+            self.root,
+            "project_context/reports/m01_w01/M01-W01-RPT-001-nested.md",
+            "# M01-W01-RPT-001\n\n## S01 — Duplicate across dir\n",
+        )
+        self.assertIn("REPORT_ID", self.codes())
+
+        nested_only = Path(self.tmp.name) / "nested-only-dup"
+        build_empty_profile_fixture(nested_only, profile_kind="medium")
+        _write_text(nested_only, "project_context/reports/a/M01-W01-RPT-005-a.md", "## S01 — A\n")
+        _write_text(nested_only, "project_context/reports/b/M01-W01-RPT-005-b.md", "## S01 — B\n")
+        self.assertIn("REPORT_ID", [f.code for f in check(nested_only)])
+
+    def test_nested_reports_duplicate_snn_fails(self):
+        _write_text(
+            self.root,
+            "project_context/reports/m01_w01/M01-W01-RPT-002-nested.md",
+            "# M01-W01-RPT-002\n\n## S01 — First\n\n## S01 — Duplicate\n",
+        )
+        self.assertIn("REPORT_SECTION_ID", self.codes())
+
+    def test_isolated_empty_and_populated_fixtures_across_three_profile_kinds(self):
+        for profile_kind in ("heavy", "medium", "light"):
+            with self.subTest(profile_kind=profile_kind):
+                empty_dir = Path(self.tmp.name) / f"empty-{profile_kind}"
+                build_empty_profile_fixture(empty_dir, profile_kind=profile_kind, include_scripts=True)
+                self.assertEqual(check(empty_dir), [])
+                self.assertEqual(check(empty_dir, strict=True), [])
+                self.assertEqual(
+                    [f.code for f in check(empty_dir, require_active=True)],
+                    ["ACTIVE_ARCHITECTURE"],
+                )
+
+                pop_dir = Path(self.tmp.name) / f"populated-{profile_kind}"
+                build_populated_profile_fixture(
+                    pop_dir,
+                    profile_kind=profile_kind,
+                    include_scripts=True,
+                    use_light_tables=(profile_kind == "light"),
+                )
+                normal_codes = [f.code for f in check(pop_dir)]
+                strict_codes = [f.code for f in check(pop_dir, strict=True)]
+                active_codes = [f.code for f in check(pop_dir, require_active=True)]
+                both_codes = [f.code for f in check(pop_dir, strict=True, require_active=True)]
+                if profile_kind == "light":
+                    # Light template layout produces visible TABLE_LAYOUT warnings, never FAIL.
+                    self.assertTrue(all(f.level != "FAIL" for f in check(pop_dir, strict=True, require_active=True)))
+                    self.assertNotIn("TABLE_UNPARSEABLE", strict_codes)
+                    self.assertNotIn("ACTIVE_ARCHITECTURE", active_codes)
+                else:
+                    self.assertEqual(normal_codes, [])
+                    self.assertEqual(strict_codes, [])
+                    self.assertEqual(active_codes, [])
+                    self.assertEqual(both_codes, [])
+
+    def test_scripts_free_light_fixture_passes_without_scripts_directory(self):
+        light_dir = Path(self.tmp.name) / "scripts-free-light"
+        build_empty_profile_fixture(light_dir, profile_kind="light", include_scripts=False)
+        self.assertFalse((light_dir / "scripts").exists())
+        self.assertEqual(check(light_dir), [])
+        self.assertEqual(check(light_dir, strict=True), [])
+        self.assertEqual(
+            [f.code for f in check(light_dir, require_active=True)],
+            ["ACTIVE_ARCHITECTURE"],
+        )
+
+        # Populated scripts-free Light also passes all modes without scripts/.
+        pop_light = Path(self.tmp.name) / "scripts-free-light-populated"
+        build_populated_profile_fixture(pop_light, profile_kind="light", include_scripts=False)
+        self.assertFalse((pop_light / "scripts").exists())
+        self.assertEqual(check(pop_light, strict=True, require_active=True), [])
+
+        # Missing a Light required entry still fails REQUIRED_PATH.
+        (light_dir / "AGENTS.md").unlink()
+        self.assertEqual([f.code for f in check(light_dir)], ["REQUIRED_PATH"])
+
     def test_broken_markdown_link_warns_normal_and_fails_strict(self):
         with (self.root / "README.md").open("a", encoding="utf-8") as f:
             f.write("\n[broken](planned-output.md)\n")
         self.assertIn("UNRESOLVED_LINK", [f.code for f in check(self.root)])
         self.assertIn("STRICT_BROKEN_LINK", [f.code for f in check(self.root, strict=True)])
-        result = subprocess.run([sys.executable, str(self.root / "scripts/check_all.py"), "--root", str(self.root)], text=True, capture_output=True)
+        result = subprocess.run([sys.executable, "-B", str(self.root / "scripts/check_all.py"), "--root", str(self.root)], text=True, capture_output=True)
         self.assertEqual(result.returncode, 0)
         self.assertIn("SUMMARY PASS=0 WARNING=1 FAIL=0", result.stdout)
 
@@ -620,7 +1175,8 @@ class TestContextChecker(unittest.TestCase):
         self.assertNotIn("PHASE_ID", self.codes())
 
     def test_missing_in_progress_evidence_is_warning(self):
-        self.add_task(); self.add_phase(status="IN_PROGRESS")
+        self.add_task()
+        self.add_phase(status="IN_PROGRESS")
         self.assertIn("PENDING_EVIDENCE", self.codes())
         self.assertNotIn("COMPLETED_EVIDENCE", self.codes())
 
@@ -638,21 +1194,22 @@ class TestContextChecker(unittest.TestCase):
 
     def test_duplicate_adr_ids_fail(self):
         self.add_active_architecture()
-        self.edit("project_context/adr/INDEX.md", lambda s: s.replace("| ADR-001 | First | ACCEPTED | [ADR-001](adr/ADR-001-first.md) |", "| ADR-001 | First | ACCEPTED | [ADR-001](adr/ADR-001-first.md) |\n| ADR-001 | Duplicate | ACCEPTED | [ADR-001](adr/ADR-001-first.md) |"))
+        self.edit("project_context/adr/INDEX.md", lambda s: s.replace("| ADR-001 | First | ACCEPTED | [ADR-001](ADR-001-first.md) |", "| ADR-001 | First | ACCEPTED | [ADR-001](ADR-001-first.md) |\n| ADR-001 | Duplicate | ACCEPTED | [ADR-001](ADR-001-first.md) |"))
         self.assertIn("ADR_ID", self.codes())
 
     def test_strict_and_require_active_combine(self):
-        result = subprocess.run([sys.executable, str(self.root / "scripts/check_all.py"), "--strict", "--require-active", "--root", str(self.root)], text=True, capture_output=True)
+        result = subprocess.run([sys.executable, "-B", str(self.root / "scripts/check_all.py"), "--strict", "--require-active", "--root", str(self.root)], text=True, capture_output=True)
         self.assertEqual(result.returncode, 1)
         self.assertIn("ACTIVE_ARCHITECTURE", result.stdout)
 
     def test_invalid_cli_option_uses_exit_two(self):
-        result = subprocess.run([sys.executable, str(self.root / "scripts/check_all.py"), "--unknown"], text=True, capture_output=True)
+        result = subprocess.run([sys.executable, "-B", str(self.root / "scripts/check_all.py"), "--unknown"], text=True, capture_output=True)
         self.assertEqual(result.returncode, 2)
         self.assertIn("SUMMARY PASS=0 WARNING=0 FAIL=0", result.stdout)
 
     def test_completed_phase_without_evidence_fails(self):
-        self.add_task(); self.add_phase(status="COMPLETED")
+        self.add_task()
+        self.add_phase(status="COMPLETED")
         self.assertIn("COMPLETED_EVIDENCE", self.codes())
 
     def test_historical_fix_must_point_to_completed_phase(self):
@@ -661,12 +1218,14 @@ class TestContextChecker(unittest.TestCase):
         self.assertIn("HISTORICAL_FIX", self.codes())
 
     def test_unmerged_dependency_warns_normal_and_fails_strict(self):
-        self.add_task(); self.add_phase(deps="M01-W01-G01-P02")
+        self.add_task()
+        self.add_phase(deps="M01-W01-G01-P02")
         self.assertIn("UNRESOLVED_DEPENDENCY", self.codes())
         self.assertIn("STRICT_DEPENDENCY", [f.code for f in check(self.root, strict=True)])
 
     def test_explicit_temporary_dependency_is_visible_and_strict_fails(self):
-        self.add_task(); self.add_phase(deps="TEMPORARY M01-W01-G01-P02")
+        self.add_task()
+        self.add_phase(deps="TEMPORARY M01-W01-G01-P02")
         self.assertIn("TEMPORARY_DEPENDENCY", self.codes())
         self.assertIn("STRICT_DEPENDENCY", [f.code for f in check(self.root, strict=True)])
 
@@ -676,40 +1235,114 @@ class TestContextChecker(unittest.TestCase):
         self.assertIn("STRICT_REFERENCE", [f.code for f in check(self.root, strict=True)])
 
     def test_cli_exit_codes_summary_and_read_only_behavior(self):
-        def digest():
-            h = hashlib.sha256()
-            for p in sorted(self.root.rglob("*")):
-                if p.is_file(): h.update(p.relative_to(self.root).as_posix().encode() + p.read_bytes())
-            return h.hexdigest()
-        before = digest()
+        before = _tree_digest(self.root)
         script = self.root / "scripts/check_all.py"
-        ok = subprocess.run([sys.executable, str(script), "--root", str(self.root)], text=True, capture_output=True)
+        ok = subprocess.run([sys.executable, "-B", str(script), "--root", str(self.root)], text=True, capture_output=True)
         self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
         self.assertIn("SUMMARY PASS=1 WARNING=0 FAIL=0", ok.stdout)
-        self.assertEqual(digest(), before)
-        self.add_task(); self.add_phase(status="COMPLETED")
-        before_failure_check = digest()
-        failed = subprocess.run([sys.executable, str(script), "--root", str(self.root)], text=True, capture_output=True)
+        self.assertEqual(_tree_digest(self.root), before)
+        self.add_task()
+        self.add_phase(status="COMPLETED")
+        before_failure_check = _tree_digest(self.root)
+        failed = subprocess.run([sys.executable, "-B", str(script), "--root", str(self.root)], text=True, capture_output=True)
         self.assertEqual(failed.returncode, 1)
         self.assertRegex(failed.stdout, r"SUMMARY PASS=0 WARNING=\d+ FAIL=\d+")
-        self.assertEqual(digest(), before_failure_check)
+        self.assertEqual(_tree_digest(self.root), before_failure_check)
 
     def test_checker_runtime_error_uses_exit_two(self):
-        result = subprocess.run([sys.executable, str(self.root / "scripts/check_all.py"), "--root", str(self.root / "absent")], text=True, capture_output=True)
+        result = subprocess.run([sys.executable, "-B", str(self.root / "scripts/check_all.py"), "--root", str(self.root / "absent")], text=True, capture_output=True)
         self.assertEqual(result.returncode, 2)
         self.assertIn("ERROR CHECKER_RUNTIME", result.stderr)
 
     def test_profiles_can_run_from_independent_copies(self):
         if not (ROOT / "scripts/check_profiles.py").is_file():
             self.skipTest("cross-profile copies are only tested from the Tornex monorepo")
-        for profile in (ROOT / "tornex-heavy", ROOT / "tornex-medium"):
-            if not (profile / "scripts/check_all.py").is_file():
-                continue
-            require_symlink_free(profile)
-            copied = Path(self.tmp.name) / (profile.name + "-standalone")
-            shutil.copytree(profile, copied, ignore=shutil.ignore_patterns("__pycache__", ".git", ".DS_Store"))
-            result = subprocess.run([sys.executable, str(copied / "scripts/check_all.py")], text=True, capture_output=True)
+
+        before_digests = {name: _tree_digest(ROOT / name) for name in PROFILE_NAMES}
+        checker_bytes = {}
+        test_bytes = {}
+
+        for profile_name in PROFILE_NAMES:
+            profile = ROOT / profile_name
+            copied = Path(self.tmp.name) / (profile_name + "-standalone")
+            copy_profile_fixture(ROOT, profile, copied)
+            checker_bytes[profile_name] = (profile / "scripts/check_all.py").read_bytes()
+            test_bytes[profile_name] = (profile / "scripts/test_check_all.py").read_bytes()
+
+            for extra_args, expected_rc in (
+                ([], 0),
+                (["--strict"], 0),
+                (["--require-active"], 1),
+                (["--strict", "--require-active"], 1),
+            ):
+                with self.subTest(profile=profile_name, args=extra_args):
+                    result = subprocess.run(
+                        [sys.executable, "-B", str(copied / "scripts/check_all.py"), *extra_args],
+                        text=True,
+                        capture_output=True,
+                    )
+                    self.assertEqual(result.returncode, expected_rc, result.stdout + result.stderr)
+                    if expected_rc == 0:
+                        self.assertIn("SUMMARY PASS=1 WARNING=0 FAIL=0", result.stdout)
+                    else:
+                        self.assertIn("FAIL ACTIVE_ARCHITECTURE", result.stdout)
+
+            # Populate the independent disposable copy and verify all four modes pass.
+            _write_text(copied, "project_context/architecture/architecture_v1.0.md", "# Architecture v1.0\n")
+            _write_text(copied, "project_context/adr/ADR-001-base.md", "# ADR-001\n")
+            arch = copied / "project_context/ARCHITECTURE.md"
+            arch.write_text(
+                arch.read_text(encoding="utf-8").replace(
+                    "|---|---|---|---|",
+                    "|---|---|---|---|\n| v1.0 | ACTIVE | [v1.0](architecture/architecture_v1.0.md) | [ADR-001](adr/ADR-001-base.md) |",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            adr_idx = copied / "project_context/adr/INDEX.md"
+            adr_idx.write_text(
+                adr_idx.read_text(encoding="utf-8").replace(
+                    "|---|---|---|---|",
+                    "|---|---|---|---|\n| ADR-001 | Base | ACCEPTED | [ADR-001](ADR-001-base.md) |",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            for extra_args in ([], ["--strict"], ["--require-active"], ["--strict", "--require-active"]):
+                with self.subTest(profile=profile_name, populated_args=extra_args):
+                    result = subprocess.run(
+                        [sys.executable, "-B", str(copied / "scripts/check_all.py"), *extra_args],
+                        text=True,
+                        capture_output=True,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn("SUMMARY PASS=1 WARNING=0 FAIL=0", result.stdout)
+
+        # Verify byte-identity across all three profiles.
+        self.assertEqual(len(set(checker_bytes.values())), 1)
+        self.assertEqual(len(set(test_bytes.values())), 1)
+
+        # Verify scripts-free Light copy passes when checked externally.
+        light_scripts_free = Path(self.tmp.name) / "tornex-light-scripts-free"
+        copy_profile_fixture(ROOT, ROOT / "tornex-light", light_scripts_free)
+        shutil.rmtree(light_scripts_free / "scripts")
+        light_readme = light_scripts_free / "README.md"
+        light_readme.write_text(
+            light_readme.read_text(encoding="utf-8").replace("[scripts/](scripts/README.md)", "`scripts/`"),
+            encoding="utf-8",
+        )
+        for extra_args in ([], ["--strict"]):
+            result = subprocess.run(
+                [sys.executable, "-B", str(CHECKER_SCRIPT), "--root", str(light_scripts_free), *extra_args],
+                text=True,
+                capture_output=True,
+            )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("SUMMARY PASS=1 WARNING=0 FAIL=0", result.stdout)
+
+        # Source profile trees must remain completely unchanged.
+        after_digests = {name: _tree_digest(ROOT / name) for name in PROFILE_NAMES}
+        self.assertEqual(before_digests, after_digests)
 
 
 if __name__ == "__main__":
