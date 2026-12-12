@@ -2,7 +2,7 @@
 
 Markdown ve Git ile çalışan, düşük başlangıç yüküne sahip ajan geliştirme profili. Ajan runtime'ı veya proje kodu değildir.
 
-> **Durum:** Bağımsız inceleme ve ürün kabulü bekleniyor. Bu profil mevcut Medium kurallarını veya `.tornex-dev/` içeriğini kendi başına değiştirmez.
+> **Durum:** Tornex Light, ürün kabulü tamamlanmış bağımsız bir profildir. Kurulum mevcut proje kurallarını veya teknik hafızayı kendiliğinden değiştirmez.
 
 ## Kurulum
 
