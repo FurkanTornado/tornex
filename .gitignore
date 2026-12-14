@@ -33,3 +33,6 @@ venv/
 
 # Tornex internal development workspace
 /.tornex-dev/
+
+# Optional project-local context synchronization workspace
+/.context-sync/

@@ -29,3 +29,7 @@ Root GitHub Actions, symlink içermeyen kaynak kontrolünden sonra Heavy, Medium
 - Ayrı prompt şablonları, otomatik görev atama, vektör hafızası veya dağıtık kilit sistemi yoktur.
 
 Mekanik doğrulayıcı anlamsal doğruluğu, kaynak kodun davranışını veya kullanıcı onayının gerçekliğini kanıtlamaz. Ayrıntılar [script rehberinde](scripts/README.md).
+
+## İsteğe bağlı Context Sync
+
+Bağlam senkronizasyonu profilin zorunlu parçası değildir. Kurulum seçilirse kalıcı projeye özel araçlar proje kökündeki `.context-sync/` içinde tutulur; bu klasör ürün Git deposu, paketler ve senkronizasyon kapsamı dışında bırakılır. Ortak kurulum, güvenlik ve işletim sistemi zamanlayıcı standardı için [Tornex Context Sync rehberine](https://github.com/FurkanTornado/tornex/blob/main/docs/CONTEXT_SYNC.md) bakın. Kurulum ve yayın ayrı kullanıcı yetkisi gerektirir.
