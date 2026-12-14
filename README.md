@@ -55,6 +55,18 @@ tornex/
 
 Each profile is self contained. Copy its contents into a new project repository, then adapt its project README, plans, architecture and actual checks to that project. Preserve its `AGENTS.md` entry point and centralized `project_context/AGENT_RULES.md` ownership model. Do not copy an empty plan as a real assignment, decision or approval.
 
+## Optional Context Synchronization
+
+Context synchronization is optional and independent of the selected Tornex profile. When enabled, install all persistent project-specific synchronization tools under `.context-sync/` in the project root.
+
+- Keep scripts, configuration, state, logs, tests and the local synchronization repository inside `.context-sync/`, not in system temporary directories.
+- Exclude the entire directory from the product repository, distribution packages and synchronization payload.
+- Keep OS scheduler definitions in their standard system locations. On macOS, only the installed LaunchAgent definition belongs in `~/Library/LaunchAgents/`; it references the project-local tools.
+- Automatically discover new eligible context documents within an approved scope. Validate content and paths before every publication; block unsafe or unverifiable publication.
+- Keep authentication credentials in an approved credential store, never in scripts, configuration files, logs or published documents.
+
+See the [Context Sync installation guide](docs/CONTEXT_SYNC.md) and [macOS LaunchAgent template](docs/templates/context-sync.launchagent.plist). These describe an optional installation standard, not a bundled synchronization runtime.
+
 ## Mechanical document checks
 
 Each profile includes an optional standard library Python checker and checker-backed regression tests. The commands below are references; the checker is not required for Markdown/Git use.

@@ -22,3 +22,7 @@ Light'ın normal Markdown/Git akışı Python, checker, servis, veritabanı, mod
 - `project_context/`: başlangıç mimari kataloğu, ADR indeksi, asgari MVP/prompt planı, rapor indeksi ve rapor şablonu.
 
 Şablonlar başlangıç iskeletidir. Projeye ait görev, mimari, ADR, rapor veya kullanıcı kararı içermez. Lisans seçilmeden dağıtım lisansı varsaymayın.
+
+## İsteğe bağlı Context Sync
+
+Bağlam senkronizasyonu profilin zorunlu parçası değildir. Kurulum seçilirse kalıcı projeye özel araçlar proje kökündeki `.context-sync/` içinde tutulur; bu klasör ürün Git deposu, paketler ve senkronizasyon kapsamı dışında bırakılır. Ortak kurulum, güvenlik ve işletim sistemi zamanlayıcı standardı için [Tornex Context Sync rehberine](https://github.com/FurkanTornado/tornex/blob/main/docs/CONTEXT_SYNC.md) bakın. Kurulum ve yayın ayrı kullanıcı yetkisi gerektirir.

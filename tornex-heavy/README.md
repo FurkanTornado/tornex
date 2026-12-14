@@ -25,3 +25,7 @@ Profil sürümü uygulamanın teknik mimari sürümünden bağımsızdır. Bu pa
 Ayrıntılı ve gerektiğinde ayrı araştırma, karar, uygulama, entegrasyon ve inceleme fazları; tam teknik raporlar; haftalık mimari uyumluluk ve kapanış denetimi. Tek yetkili kaynak, rol bazlı seçici bağlam yükleme, görev sonu bağımsız inceleme, faz bazlı PR/merge ve kontrollü paralel çalışma korunur. Ayrı prompt şablonu, otomatik görev atama veya dağıtık kilit sistemi gerekmez.
 
 Bu profil standart kütüphane checker'ı ve geçici fixture kullanan regresyon testleri içerir; Python veya checker profilin Markdown/Git kullanımının ön koşulu değildir. Root CI, symlink içermeyen kaynak kontrolünden sonra Heavy, Medium ve Light için regresyon suite'ini ve normal/strict checker komutlarını trusted push ve aynı-repository PR'larında çalıştırır. Fork PR'ları profil işini atlar. Ayrı standalone profile workflow'u yapılandırılmamıştır. Ayrıntılar [script rehberindedir](scripts/README.md).
+
+## İsteğe bağlı Context Sync
+
+Bağlam senkronizasyonu profilin zorunlu parçası değildir. Kurulum seçilirse kalıcı projeye özel araçlar proje kökündeki `.context-sync/` içinde tutulur; bu klasör ürün Git deposu, paketler ve senkronizasyon kapsamı dışında bırakılır. Ortak kurulum, güvenlik ve işletim sistemi zamanlayıcı standardı için [Tornex Context Sync rehberine](https://github.com/FurkanTornado/tornex/blob/main/docs/CONTEXT_SYNC.md) bakın. Kurulum ve yayın ayrı kullanıcı yetkisi gerektirir.
