@@ -62,8 +62,9 @@ Context synchronization is optional and independent of the selected Tornex profi
 - Keep scripts, configuration, state, logs, tests and the local synchronization repository inside `.context-sync/`, not in system temporary directories.
 - Exclude the entire directory from the product repository, distribution packages and synchronization payload.
 - Keep OS scheduler definitions in their standard system locations. On macOS, only the installed LaunchAgent definition belongs in `~/Library/LaunchAgents/`; it references the project-local tools.
-- Automatically discover new eligible context documents within an approved scope. Validate content and paths before every publication; block unsafe or unverifiable publication.
-- Keep authentication credentials in an approved credential store, never in scripts, configuration files, logs or published documents.
+- Automatically discover new eligible context documents within an approved scope and synchronize them unchanged to the authorized private context repository, for example to make complete project plans and reports accessible to an AI assistant through GitHub.
+- Validate paths, destination, snapshot integrity and Git operations, not document content. Do not introduce content filters, redaction, sensitive-content scanners or content-based publication blocks as part of the Tornex standard.
+- Keep the synchronizer's own authentication credentials in an approved credential store, not in its scripts, configuration or logs.
 
 See the [Context Sync installation guide](docs/CONTEXT_SYNC.md) and [macOS LaunchAgent template](docs/templates/context-sync.launchagent.plist). These describe an optional installation standard, not a bundled synchronization runtime.
 
